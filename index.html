@@ -299,8 +299,8 @@
   <div id="welcome-gate" role="dialog" aria-modal="true" aria-label="Welcome and Language Selection"
        class="fixed inset-0 z-[100] flex items-center justify-center bg-[#0f1c26] px-5 py-10 text-center">
     <img src="./assets/images/hero-backdrop.jpg" alt="" aria-hidden="true"
-         class="absolute inset-0 w-full h-full object-cover object-center opacity-28 blur-[2px] scale-105 pointer-events-none" />
-    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-[#0d1822]/85 via-[#13222e]/78 to-[#0d1822]/92"></div>
+         class="absolute inset-0 w-full h-full object-cover object-center opacity-30 blur-[2px] scale-105 pointer-events-none" />
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-[#0d1822]/85 via-[#13222e]/80 to-[#0d1822]/95"></div>
 
     <div class="relative z-10 max-w-lg w-full rounded-3xl glass-dark px-7 sm:px-11 py-11 sm:py-13 border border-[#d4af37]/45 shadow-[0_28px_70px_rgba(0,0,0,0.65)]">
       <p class="font-royal text-[10px] sm:text-xs tracking-[0.34em] text-[#f2dfb3] uppercase mb-3">
@@ -366,7 +366,7 @@
     </div>
 
     <!-- Soft cinematic gradient frame -->
-    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/88 via-transparent to-[#0b151e]/50 pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/95 via-[#0b151e]/25 to-[#0b151e]/55 pointer-events-none"></div>
 
     <!-- Skip button -->
     <button type="button" onclick="finishMandapamIntro()"
@@ -420,14 +420,14 @@
 
   <!-- Floating Bottom-Left: Calm Romantic Music Toggle -->
   <button id="music-btn" onclick="toggleMusic()" aria-label="Toggle Romantic Music"
-    class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/92 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
+    class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/95 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
     <span id="music-icon" class="text-[#d4af37] text-xs">♫</span>
     <span id="music-text" data-i18n="playMusic">PLAY MUSIC</span>
   </button>
 
   <!-- Floating Bottom-Right: Confetti Celebration Button -->
   <button id="confetti-btn" onclick="fireConfetti()" aria-label="Pop Confetti"
-    class="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/92 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
+    class="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/95 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
     <span data-i18n="popConfetti">POP CONFETTI</span>
     <span class="text-xs">✨</span>
   </button>
@@ -436,15 +436,15 @@
     <!-- =================================================================== -->
     <!-- HERO SECTION (#home — CLEAN, NO FLOWER HALO, CLEAR COUPLE FACES!)   -->
     <!-- =================================================================== -->
-    <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-24 pb-10 bg-[#13222e] overflow-hidden">
+    <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-20 pb-6 bg-[#13222e] overflow-hidden">
       <!-- Bright, clearly visible couple photo in the palace courtyard -->
       <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH in the twilight palace courtyard"
            onerror="this.style.display='none'"
            class="absolute inset-0 w-full h-full object-cover object-[50%_72%] sm:object-[50%_78%] opacity-90 z-0 pointer-events-none" />
 
       <!-- Minimal top & bottom gradient ONLY so couple's faces in the center stay bright and clear -->
-      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[48%] z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/90 via-[#13222e]/52 to-transparent"></div>
-      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[36%] z-0 pointer-events-none bg-gradient-to-t from-[#0d1822]/92 via-[#13222e]/48 to-transparent"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[48%] z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/90 via-[#13222e]/50 to-transparent"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[36%] z-0 pointer-events-none bg-gradient-to-t from-[#0d1822]/95 via-[#13222e]/50 to-transparent"></div>
 
       <!-- Upper Title Block positioned in calm twilight sky ABOVE their faces -->
       <div class="relative z-10 max-w-4xl w-full mx-auto pt-2 sm:pt-4">
@@ -463,7 +463,7 @@
       </div>
 
       <!-- Open breathing space so BOTH smiling faces shine unobstructed -->
-      <div class="h-36 sm:h-48 md:h-56 shrink-0" aria-hidden="true"></div>
+      <div class="h-28 sm:h-40 md:h-44 shrink-0" aria-hidden="true"></div>
 
       <!-- Lower Date & Countdown Block cleanly anchored below their faces -->
       <div class="relative z-10 max-w-xl w-full mx-auto">
@@ -478,7 +478,7 @@
           <p class="font-royal text-[10px] sm:text-[11px] tracking-[0.24em] text-[#f2dfb3] mb-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-i18n="countdownTitle">
             ✧ COUNTDOWN TO THE ROYAL CELEBRATION ✧
           </p>
-          <div class="inline-grid grid-cols-4 gap-2 sm:gap-3.5 max-w-md w-full mx-auto p-2.5 sm:p-3 rounded-2xl bg-[#101e29]/72 backdrop-blur-sm border border-[#d4af37]/42 shadow-2xl">
+          <div class="inline-grid grid-cols-4 gap-2 sm:gap-3.5 max-w-md w-full mx-auto p-2.5 sm:p-3 rounded-2xl bg-[#101e29]/75 backdrop-blur-sm border border-[#d4af37]/45 shadow-2xl">
             <div class="bg-[#182b3a]/70 border border-[#d4af37]/30 rounded-xl py-2 px-1.5">
               <div id="days" class="font-royal text-xl sm:text-2xl font-bold text-[#f7f4eb]">00</div>
               <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#b8d8eb] mt-0.5" data-i18n="cdDays">DAYS</div>
@@ -623,7 +623,7 @@
                 <img src="./assets/images/event-ring.jpg" alt="Engagement / Ring Ceremony — MAHENDRA MANI &amp; DURGA MANISH"
                      loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
+                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/95 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
                   <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 01</span>
                   <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev1Title">Ring Ceremony</h3>
@@ -656,7 +656,7 @@
                 <img src="./assets/images/event-haldi.jpg" alt="Haldi &amp; Pellikuthuru — MAHENDRA MANI &amp; DURGA MANISH"
                      loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
+                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/95 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
                   <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 02</span>
                   <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev2Title">Haldi &amp; Pellikuthuru</h3>
@@ -689,7 +689,7 @@
                 <img src="./assets/images/event-mehndi.jpg" alt="Sangeet &amp; Mehndi — MAHENDRA MANI with bridesmaids"
                      loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
+                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/95 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
                   <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 03</span>
                   <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev3Title">Sangeet &amp; Mehndi</h3>
@@ -725,7 +725,7 @@
                 <img src="./assets/images/event-wedding.jpg" alt="The Wedding (Muhurtham) — MAHENDRA MANI &amp; DURGA MANISH"
                      loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
+                <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/95 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
                   <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 04</span>
                   <h3 class="font-royal text-xl text-gold-gradient leading-snug drop-shadow-md" data-i18n="ev4Title">The Wedding</h3>
@@ -772,7 +772,7 @@
               <img src="./assets/images/1O3A0470.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH — Couple Portrait"
                    loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/90 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
               <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
                 <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galCouple">COUPLE PORTRAIT</p>
                 <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">MAHENDRA MANI &amp; DURGA MANISH</p>
@@ -786,7 +786,7 @@
               <img src="./assets/images/1O3A7926.jpg" alt="MAHENDRA MANI RAVURI — Bride Portrait"
                    loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/90 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
               <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
                 <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galBride">THE BRIDE</p>
                 <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">MAHENDRA MANI RAVURI</p>
@@ -800,7 +800,7 @@
               <img src="./assets/images/1O3A0585.jpg" alt="DURGA MANISH KOLLI — Groom Portrait"
                    loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/90 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
               <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
                 <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galGroom">THE GROOM</p>
                 <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">DURGA MANISH KOLLI</p>
