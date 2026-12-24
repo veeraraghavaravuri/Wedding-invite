@@ -15,10 +15,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <!-- Google Fonts: Cinzel, Great Vibes, Montserrat -->
+  <!-- Google Fonts: Cinzel, Great Vibes, Montserrat, Noto Sans Telugu, Noto Sans Devanagari -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -36,16 +36,32 @@
     body {
       background-color: var(--bg-dark);
       color: var(--bg-cream);
-      font-family: 'Montserrat', sans-serif;
+      font-family: 'Montserrat', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
       overflow-x: hidden;
+    }
+
+    body.lang-te {
+      font-family: 'Noto Sans Telugu', 'Montserrat', sans-serif;
+    }
+
+    body.lang-hi {
+      font-family: 'Noto Sans Devanagari', 'Montserrat', sans-serif;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel', 'Noto Sans Telugu', 'Noto Sans Devanagari', serif;
+    }
+
+    body.lang-te .font-royal {
+      font-family: 'Noto Sans Telugu', 'Cinzel', serif;
+    }
+
+    body.lang-hi .font-royal {
+      font-family: 'Noto Sans Devanagari', 'Cinzel', serif;
     }
 
     .font-script {
       font-family: 'Great Vibes', cursive;
-    }
-
-    .font-royal {
-      font-family: 'Cinzel', serif;
     }
 
     /* Glassmorphic dark cards */
@@ -109,6 +125,79 @@
 
     .nav-link.active {
       color: var(--gold-soft);
+    }
+
+    /* Pre-entry welcome & cinematic Mandapam walk */
+    body.gate-open {
+      overflow: hidden;
+    }
+
+    #welcome-gate,
+    #mandapam-intro {
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+
+    .intro-hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .lang-pill {
+      transition: all 0.25s ease;
+    }
+
+    .lang-pill.selected {
+      background: linear-gradient(135deg, #f2dfb3 0%, #d4af37 100%);
+      color: #13222e;
+      border-color: #f2dfb3;
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.35);
+      font-weight: 600;
+    }
+
+    .intro-scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: opacity 1.3s ease-in-out;
+    }
+
+    .intro-scene.active {
+      opacity: 1;
+    }
+
+    .intro-scene img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 42%;
+      transform: scale(1.0);
+      will-change: transform;
+    }
+
+    .intro-scene.active img {
+      animation: mandapamDolly 4.8s ease-out forwards;
+    }
+
+    .intro-scene[data-scene="2"].active img {
+      object-position: center 55%;
+      animation: mandapamDollyDeep 5.0s ease-out forwards;
+    }
+
+    @keyframes mandapamDolly {
+      0% { transform: scale(1.02) translateY(0%); }
+      100% { transform: scale(1.13) translateY(-2.2%); }
+    }
+
+    @keyframes mandapamDollyDeep {
+      0% { transform: scale(1.0) translateY(1%); }
+      100% { transform: scale(1.12) translateY(-1.5%); }
+    }
+
+    #intro-progress-bar {
+      width: 0%;
+      transition: width linear;
     }
 
     /* Subtle floating upward petals / gold-dust particles */
@@ -194,10 +283,10 @@
     ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
   </style>
 </head>
-<body class="antialiased selection:bg-[#d4af37] selection:text-[#182b3a]">
+<body class="gate-open antialiased selection:bg-[#d4af37] selection:text-[#182b3a]">
 
-  <!-- Local Background Music Audio (falls back to Web Audio API Raag Kalyani if unavailable) -->
-  <audio id="bg-music" loop preload="metadata">
+  <!-- Local Background Music Audio (Calm, gentle, soulful romantic instrumental) -->
+  <audio id="bg-music" loop preload="auto">
     <source src="./assets/music/kalyani-ambient.mp3" type="audio/mpeg" />
   </audio>
 
@@ -205,117 +294,206 @@
   <div id="leaves-layer" aria-hidden="true" class="fixed inset-0 pointer-events-none z-30 overflow-hidden"></div>
 
   <!-- ===================================================================== -->
-  <!-- FIXED TOP NAVIGATION BAR                                              -->
+  <!-- 0. PRE-ENTRY WELCOME & LANGUAGE SELECTION SCREEN                      -->
+  <!-- ===================================================================== -->
+  <div id="welcome-gate" role="dialog" aria-modal="true" aria-label="Welcome and Language Selection"
+       class="fixed inset-0 z-[100] flex items-center justify-center bg-[#0f1c26] px-5 py-10 text-center">
+    <img src="./assets/images/hero-backdrop.jpg" alt="" aria-hidden="true"
+         class="absolute inset-0 w-full h-full object-cover object-center opacity-28 blur-[2px] scale-105 pointer-events-none" />
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-[#0d1822]/85 via-[#13222e]/78 to-[#0d1822]/92"></div>
+
+    <div class="relative z-10 max-w-lg w-full rounded-3xl glass-dark px-7 sm:px-11 py-11 sm:py-13 border border-[#d4af37]/45 shadow-[0_28px_70px_rgba(0,0,0,0.65)]">
+      <p class="font-royal text-[10px] sm:text-xs tracking-[0.34em] text-[#f2dfb3] uppercase mb-3">
+        ✧ Royal Wedding Invitation ✧
+      </p>
+      <h2 class="font-royal uppercase text-2xl sm:text-3xl font-semibold tracking-[0.14em] text-gold-gradient leading-snug">
+        MAHENDRA MANI
+        <span class="block text-base sm:text-lg text-[#b8d8eb] my-1.5 tracking-[0.25em]">&amp;</span>
+        DURGA MANISH
+      </h2>
+      <p class="text-[11px] sm:text-xs tracking-[0.24em] text-[#b8d8eb] mt-3 uppercase">
+        February 14, 2027 &bull; Bhimavaram
+      </p>
+
+      <div class="w-16 h-px bg-[#d4af37]/60 mx-auto my-7"></div>
+
+      <p class="text-xs sm:text-sm text-[#f7f4eb]/90 tracking-wide mb-5">
+        Choose your language &bull; భాషను ఎంచుకోండి &bull; भाषा चुनें
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-7" role="group" aria-label="Language choice">
+        <button type="button" data-lang-choice="en" onclick="selectGateLanguage('en')"
+                class="lang-pill selected rounded-full py-2.5 px-3 text-xs sm:text-sm border border-[#d4af37]/50 bg-[#13222e]/70 text-[#f7f4eb] hover:border-[#f2dfb3]">
+          English
+        </button>
+        <button type="button" data-lang-choice="te" onclick="selectGateLanguage('te')"
+                class="lang-pill rounded-full py-2.5 px-3 text-xs sm:text-sm border border-[#d4af37]/50 bg-[#13222e]/70 text-[#f7f4eb] hover:border-[#f2dfb3]">
+          తెలుగు
+        </button>
+        <button type="button" data-lang-choice="hi" onclick="selectGateLanguage('hi')"
+                class="lang-pill rounded-full py-2.5 px-3 text-xs sm:text-sm border border-[#d4af37]/50 bg-[#13222e]/70 text-[#f7f4eb] hover:border-[#f2dfb3]">
+          हिन्दी
+        </button>
+      </div>
+
+      <button id="enter-btn" type="button" onclick="enterCelebration()"
+              class="w-full py-3.5 px-8 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f2dfb3] to-[#d4af37] text-[#13222e] font-royal font-semibold text-xs sm:text-sm tracking-[0.2em] shadow-xl hover:brightness-105 transition transform hover:scale-[1.02]">
+        <span data-i18n="enterBtn">ENTER THE CELEBRATION</span>
+      </button>
+
+      <p class="text-[10px] text-[#b8d8eb]/75 mt-4 tracking-wider">
+        ♫ <span data-i18n="musicHint">Gentle romantic music will play as we welcome you</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 0b. CINEMATIC KALYANA MANDAPAM WALK ENTRANCE ANIMATION                -->
+  <!-- ===================================================================== -->
+  <div id="mandapam-intro" aria-label="Animated Kalyana Mandapam Entrance"
+       class="intro-hidden fixed inset-0 z-[95] bg-[#0b151e] overflow-hidden">
+    <!-- Scene 1: Walking & looking lovingly at each other along diya-lit courtyard -->
+    <div class="intro-scene active" data-scene="0">
+      <img src="./assets/images/mandapam-step-1.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH walking toward the Kalyana Mandapam" />
+    </div>
+    <!-- Scene 2: Holding hands tightly beneath marigold & jasmine arches -->
+    <div class="intro-scene" data-scene="1">
+      <img src="./assets/images/mandapam-step-2.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH holding hands walking into the Kalyana Mandapam" />
+    </div>
+    <!-- Scene 3: Welcoming arrival seamlessly matching the hero courtyard -->
+    <div class="intro-scene" data-scene="2">
+      <img src="./assets/images/hero-backdrop.jpg" alt="Welcome to the Kalyana Mandapam of MAHENDRA MANI &amp; DURGA MANISH" />
+    </div>
+
+    <!-- Soft cinematic gradient frame -->
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/88 via-transparent to-[#0b151e]/50 pointer-events-none"></div>
+
+    <!-- Skip button -->
+    <button type="button" onclick="finishMandapamIntro()"
+            class="absolute top-5 right-5 z-20 rounded-full border border-[#d4af37]/65 bg-[#13222e]/75 hover:bg-[#d4af37] hover:text-[#13222e] text-[#f2dfb3] px-4 py-1.5 text-[10px] font-royal tracking-[0.22em] backdrop-blur-md transition">
+      <span data-i18n="skipIntro">SKIP INTRO</span> &rarr;
+    </button>
+
+    <!-- Poetic cinematic captions -->
+    <div class="absolute inset-x-0 bottom-10 z-20 px-6 text-center pointer-events-none">
+      <p id="intro-eyebrow" class="font-royal text-[10px] sm:text-xs tracking-[0.3em] text-[#f2dfb3] uppercase mb-2 drop-shadow-md">
+        MAHENDRA MANI &amp; DURGA MANISH
+      </p>
+      <p id="intro-caption" class="font-royal text-lg sm:text-2xl md:text-3xl text-white tracking-[0.06em] drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] transition-opacity duration-700">
+        With the blessings of our families&hellip;
+      </p>
+    </div>
+
+    <!-- Thin golden progress bar -->
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-[#f7f4eb]/15 z-20">
+      <div id="intro-progress-bar" class="h-full bg-gradient-to-r from-[#9a7b21] via-[#f2dfb3] to-[#d4af37]"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. FIXED TOP NAVIGATION BAR                                           -->
   <!-- ===================================================================== -->
   <header class="fixed top-0 left-0 right-0 z-50 bg-[#182b3a]/90 backdrop-blur-md border-b border-[#d4af37]/25">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-      <a href="#home" class="font-royal uppercase text-xs sm:text-sm md:text-base text-[#f2dfb3] tracking-[0.22em] font-semibold hover:text-white transition">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="#home" class="font-royal uppercase text-[11px] sm:text-sm md:text-base text-[#f2dfb3] tracking-[0.2em] font-semibold hover:text-white transition truncate">
         MAHENDRA MANI &amp; DURGA MANISH
       </a>
 
       <!-- Desktop Nav Links -->
-      <nav aria-label="Primary Navigation" class="hidden md:flex items-center space-x-7 text-[11px] tracking-[0.22em] font-royal text-[#f7f4eb]/90">
-        <a href="#home" class="nav-link active hover:text-[#f2dfb3]">HOME</a>
-        <a href="#story" class="nav-link hover:text-[#f2dfb3]">STORY</a>
-        <a href="#events" class="nav-link hover:text-[#f2dfb3]">EVENTS</a>
-        <a href="#gallery" class="nav-link hover:text-[#f2dfb3]">GALLERY</a>
-        <a href="#family" class="nav-link hover:text-[#f2dfb3]">FAMILY</a>
-        <a href="#venue" class="nav-link hover:text-[#f2dfb3]">VENUE</a>
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center space-x-6 text-[11px] tracking-[0.22em] font-royal text-[#f7f4eb]/90">
+        <a href="#home" class="nav-link active hover:text-[#f2dfb3]" data-i18n="navHome">HOME</a>
+        <a href="#story" class="nav-link hover:text-[#f2dfb3]" data-i18n="navStory">STORY</a>
+        <a href="#events" class="nav-link hover:text-[#f2dfb3]" data-i18n="navEvents">EVENTS</a>
+        <a href="#gallery" class="nav-link hover:text-[#f2dfb3]" data-i18n="navGallery">GALLERY</a>
+        <a href="#family" class="nav-link hover:text-[#f2dfb3]" data-i18n="navFamily">FAMILY</a>
+        <a href="#venue" class="nav-link hover:text-[#f2dfb3]" data-i18n="navVenue">VENUE</a>
       </nav>
 
-      <!-- Mobile Quick Link -->
-      <a href="#venue" class="md:hidden text-[10px] font-royal tracking-[0.18em] border border-[#d4af37]/60 text-[#f2dfb3] px-3 py-1.5 rounded-full hover:bg-[#d4af37] hover:text-[#182b3a] transition">
-        VENUE
-      </a>
+      <!-- Always-accessible compact Language Switcher -->
+      <div class="flex items-center gap-1 rounded-full border border-[#d4af37]/45 bg-[#13222e]/85 p-0.5 shrink-0" role="group" aria-label="Switch website language">
+        <button type="button" data-nav-lang="en" onclick="applyLanguage('en')" class="lang-nav-btn rounded-full px-2.5 py-1 text-[10px] font-medium transition bg-[#d4af37] text-[#13222e]">EN</button>
+        <button type="button" data-nav-lang="te" onclick="applyLanguage('te')" class="lang-nav-btn rounded-full px-2.5 py-1 text-[10px] font-medium transition text-[#f2dfb3] hover:text-white">తె</button>
+        <button type="button" data-nav-lang="hi" onclick="applyLanguage('hi')" class="lang-nav-btn rounded-full px-2.5 py-1 text-[10px] font-medium transition text-[#f2dfb3] hover:text-white">हि</button>
+      </div>
     </div>
   </header>
 
-  <!-- Floating Bottom-Left: Ambient Raag Kalyani Music Toggle -->
-  <button id="music-btn" onclick="toggleMusic()" aria-label="Toggle Ambient Classical Music"
-    class="fixed bottom-5 left-5 z-50 flex items-center gap-2 bg-[#182b3a]/95 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-4 py-2.5 rounded-full text-[11px] tracking-[0.18em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
-    <span id="music-icon" class="text-[#d4af37] text-sm">♫</span>
-    <span id="music-text">PLAY MUSIC</span>
+  <!-- Floating Bottom-Left: Calm Romantic Music Toggle -->
+  <button id="music-btn" onclick="toggleMusic()" aria-label="Toggle Romantic Music"
+    class="fixed bottom-4 left-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/92 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
+    <span id="music-icon" class="text-[#d4af37] text-xs">♫</span>
+    <span id="music-text" data-i18n="playMusic">PLAY MUSIC</span>
   </button>
 
   <!-- Floating Bottom-Right: Confetti Celebration Button -->
   <button id="confetti-btn" onclick="fireConfetti()" aria-label="Pop Confetti"
-    class="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#182b3a]/95 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-4 py-2.5 rounded-full text-[11px] tracking-[0.18em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
-    <span>POP CONFETTI</span>
-    <span class="text-sm">✨</span>
+    class="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 bg-[#182b3a]/92 hover:bg-[#233e52] text-[#f7f4eb] border border-[#d4af37]/60 px-3 py-2 rounded-full text-[10px] tracking-[0.16em] font-royal shadow-xl backdrop-blur-md transition transform hover:scale-105">
+    <span data-i18n="popConfetti">POP CONFETTI</span>
+    <span class="text-xs">✨</span>
   </button>
 
   <main>
     <!-- =================================================================== -->
-    <!-- HERO SECTION (#home — DARK PASTEL BLUE BAND)                        -->
+    <!-- HERO SECTION (#home — CLEAN, NO FLOWER HALO, CLEAR COUPLE FACES!)   -->
     <!-- =================================================================== -->
-    <section id="home" class="relative min-h-screen flex flex-col items-center justify-center text-center px-4 pt-24 pb-16 bg-[#13222e] overflow-hidden">
-      <!-- Hero Background Artwork: softly faded couple in twilight palace courtyard -->
-      <img src="./assets/images/hero-backdrop.jpg" alt="" aria-hidden="true"
+    <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-24 pb-10 bg-[#13222e] overflow-hidden">
+      <!-- Bright, clearly visible couple photo in the palace courtyard -->
+      <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH in the twilight palace courtyard"
            onerror="this.style.display='none'"
-           class="absolute inset-0 w-full h-full object-cover object-bottom sm:object-[50%_78%] opacity-60 z-0 pointer-events-none" />
+           class="absolute inset-0 w-full h-full object-cover object-[50%_72%] sm:object-[50%_78%] opacity-90 z-0 pointer-events-none" />
 
-      <!-- Soft Vignette Overlay keeping couple softly visible & text crisp -->
-      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#13222e]/85 via-[#182b3a]/42 to-[#13222e]/88"></div>
-      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(19,34,46,0.22)_0%,rgba(19,34,46,0.72)_85%)]"></div>
+      <!-- Minimal top & bottom gradient ONLY so couple's faces in the center stay bright and clear -->
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[48%] z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/90 via-[#13222e]/52 to-transparent"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[36%] z-0 pointer-events-none bg-gradient-to-t from-[#0d1822]/92 via-[#13222e]/48 to-transparent"></div>
 
-      <!-- Subtle Mandala & Floral Halo Backdrop -->
-      <div aria-hidden="true" class="absolute inset-0 z-0 opacity-12 pointer-events-none flex items-center justify-center">
-        <svg class="w-[680px] h-[680px] sm:w-[900px] sm:h-[900px] text-[#b8d8eb]" viewBox="0 0 400 400" fill="none">
-          <circle cx="200" cy="200" r="185" stroke="currentColor" stroke-width="0.6" stroke-dasharray="5 5"/>
-          <circle cx="200" cy="200" r="150" stroke="#d4af37" stroke-width="0.7"/>
-          <circle cx="200" cy="200" r="110" stroke="currentColor" stroke-width="0.5"/>
-          <path d="M200 15 Q235 120 200 200 Q165 120 200 15Z" stroke="#d4af37" stroke-width="0.6"/>
-          <path d="M200 385 Q235 280 200 200 Q165 280 200 385Z" stroke="#d4af37" stroke-width="0.6"/>
-          <path d="M15 200 Q120 165 200 200 Q120 235 15 200Z" stroke="#d4af37" stroke-width="0.6"/>
-          <path d="M385 200 Q280 165 200 200 Q280 235 385 200Z" stroke="#d4af37" stroke-width="0.6"/>
-        </svg>
-      </div>
-
-      <!-- Minimal Open Hero Layout -->
-      <div class="relative z-10 max-w-4xl w-full mx-auto py-8 px-4 sm:px-10">
-        <p class="font-royal text-[11px] sm:text-xs tracking-[0.32em] text-[#f2dfb3] uppercase mb-2 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+      <!-- Upper Title Block positioned in calm twilight sky ABOVE their faces -->
+      <div class="relative z-10 max-w-4xl w-full mx-auto pt-2 sm:pt-4">
+        <p class="font-royal text-[10px] sm:text-xs tracking-[0.3em] text-[#f2dfb3] uppercase mb-1.5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" data-i18n="heroEyebrow1">
           Together With Their Families
         </p>
-        <p class="font-royal text-[10px] sm:text-xs tracking-[0.24em] text-[#d5e8f4] uppercase mb-8 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
+        <p class="font-royal text-[10px] sm:text-xs tracking-[0.22em] text-[#e0eef7] uppercase mb-4 sm:mb-5 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]" data-i18n="heroEyebrow2">
           Cordially Invite You To Celebrate The Royal Wedding Of
         </p>
 
-        <h1 class="font-royal uppercase font-semibold tracking-[0.15em] leading-tight drop-shadow-[0_6px_22px_rgba(9,19,28,0.85)] mb-7">
-          <span class="block text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-gold-gradient">MAHENDRA MANI</span>
-          <span class="block text-2xl sm:text-3xl text-[#b8d8eb] my-2.5 tracking-[0.24em]">&amp;</span>
-          <span class="block text-3xl sm:text-5xl md:text-6xl lg:text-7xl text-gold-gradient">DURGA MANISH</span>
+        <h1 class="font-royal uppercase font-semibold tracking-[0.14em] leading-[1.08] drop-shadow-[0_6px_24px_rgba(0,0,0,0.9)]">
+          <span class="block text-3xl sm:text-5xl md:text-6xl text-gold-gradient">MAHENDRA MANI</span>
+          <span class="block text-xl sm:text-2xl text-[#b8d8eb] my-1.5 tracking-[0.24em]">&amp;</span>
+          <span class="block text-3xl sm:text-5xl md:text-6xl text-gold-gradient">DURGA MANISH</span>
         </h1>
+      </div>
 
-        <div class="w-24 h-px bg-[#d4af37]/75 mx-auto mb-5"></div>
+      <!-- Open breathing space so BOTH smiling faces shine unobstructed -->
+      <div class="h-36 sm:h-48 md:h-56 shrink-0" aria-hidden="true"></div>
 
-        <p class="font-royal text-base sm:text-lg tracking-[0.26em] text-[#f7f4eb] font-semibold drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+      <!-- Lower Date & Countdown Block cleanly anchored below their faces -->
+      <div class="relative z-10 max-w-xl w-full mx-auto">
+        <p class="font-royal text-sm sm:text-base tracking-[0.26em] text-[#fffdf8] font-semibold drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]" data-i18n="heroDate">
           FEBRUARY 14, 2027
         </p>
-        <p class="text-xs sm:text-sm text-[#d5e8f4] mt-2 tracking-wide max-w-xl mx-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
+        <p class="text-[11px] sm:text-xs text-[#e0eef7] mt-1 tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-i18n="heroVenueLine">
           Doddanapudi Village, Kalla Mandal &bull; Bhimavaram, West Godavari, Andhra Pradesh
         </p>
 
-        <!-- Minimal Translucent Countdown Timer -->
-        <div class="mt-10">
-          <p class="font-royal text-[11px] sm:text-xs tracking-[0.24em] text-[#f2dfb3] mb-4 drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
+        <div class="mt-4">
+          <p class="font-royal text-[10px] sm:text-[11px] tracking-[0.24em] text-[#f2dfb3] mb-2.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" data-i18n="countdownTitle">
             ✧ COUNTDOWN TO THE ROYAL CELEBRATION ✧
           </p>
-          <div class="inline-grid grid-cols-4 gap-2.5 sm:gap-4 max-w-lg w-full mx-auto p-3 sm:p-4 rounded-2xl bg-[#13222e]/62 backdrop-blur-sm border border-[#d4af37]/38 shadow-2xl">
-            <div class="bg-[#182b3a]/68 border border-[#d4af37]/30 rounded-xl py-3 px-2">
-              <div id="days" class="font-royal text-2xl sm:text-3xl font-bold text-[#f7f4eb]">00</div>
-              <div class="text-[9px] sm:text-[10px] tracking-[0.2em] text-[#b8d8eb] mt-1">DAYS</div>
+          <div class="inline-grid grid-cols-4 gap-2 sm:gap-3.5 max-w-md w-full mx-auto p-2.5 sm:p-3 rounded-2xl bg-[#101e29]/72 backdrop-blur-sm border border-[#d4af37]/42 shadow-2xl">
+            <div class="bg-[#182b3a]/70 border border-[#d4af37]/30 rounded-xl py-2 px-1.5">
+              <div id="days" class="font-royal text-xl sm:text-2xl font-bold text-[#f7f4eb]">00</div>
+              <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#b8d8eb] mt-0.5" data-i18n="cdDays">DAYS</div>
             </div>
-            <div class="bg-[#182b3a]/68 border border-[#d4af37]/30 rounded-xl py-3 px-2">
-              <div id="hours" class="font-royal text-2xl sm:text-3xl font-bold text-[#f7f4eb]">00</div>
-              <div class="text-[9px] sm:text-[10px] tracking-[0.2em] text-[#b8d8eb] mt-1">HOURS</div>
+            <div class="bg-[#182b3a]/70 border border-[#d4af37]/30 rounded-xl py-2 px-1.5">
+              <div id="hours" class="font-royal text-xl sm:text-2xl font-bold text-[#f7f4eb]">00</div>
+              <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#b8d8eb] mt-0.5" data-i18n="cdHours">HOURS</div>
             </div>
-            <div class="bg-[#182b3a]/68 border border-[#d4af37]/30 rounded-xl py-3 px-2">
-              <div id="minutes" class="font-royal text-2xl sm:text-3xl font-bold text-[#f7f4eb]">00</div>
-              <div class="text-[9px] sm:text-[10px] tracking-[0.2em] text-[#b8d8eb] mt-1">MINUTES</div>
+            <div class="bg-[#182b3a]/70 border border-[#d4af37]/30 rounded-xl py-2 px-1.5">
+              <div id="minutes" class="font-royal text-xl sm:text-2xl font-bold text-[#f7f4eb]">00</div>
+              <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#b8d8eb] mt-0.5" data-i18n="cdMinutes">MINUTES</div>
             </div>
-            <div class="bg-[#182b3a]/68 border border-[#d4af37]/30 rounded-xl py-3 px-2">
-              <div id="seconds" class="font-royal text-2xl sm:text-3xl font-bold text-[#f7f4eb]">00</div>
-              <div class="text-[9px] sm:text-[10px] tracking-[0.2em] text-[#b8d8eb] mt-1">SECONDS</div>
+            <div class="bg-[#182b3a]/70 border border-[#d4af37]/30 rounded-xl py-2 px-1.5">
+              <div id="seconds" class="font-royal text-xl sm:text-2xl font-bold text-[#f7f4eb]">00</div>
+              <div class="text-[8px] sm:text-[9px] tracking-[0.2em] text-[#b8d8eb] mt-0.5" data-i18n="cdSeconds">SECONDS</div>
             </div>
           </div>
         </div>
@@ -328,103 +506,97 @@
     <section class="py-16 sm:py-20 px-4 relative z-10 bg-gradient-to-b from-[#20384a] to-[#182b3a] border-t border-[#d4af37]/20">
       <div class="max-w-3xl mx-auto text-center">
         <div class="inline-block glass-dark rounded-2xl px-6 sm:px-10 py-4 mb-8">
-          <p class="font-royal text-[10px] sm:text-xs tracking-[0.28em] text-[#d4af37] uppercase mb-1">
+          <p class="font-royal text-[10px] sm:text-xs tracking-[0.28em] text-[#d4af37] uppercase mb-1" data-i18n="scratchEyebrow">
             Interactive Royal Invitation
           </p>
-          <h2 class="font-royal text-xl sm:text-3xl text-[#f7f4eb]">
+          <h2 class="font-royal text-xl sm:text-3xl text-[#f7f4eb]" data-i18n="scratchTitle">
             Scratch to Reveal the Wedding Date
           </h2>
         </div>
 
         <!-- Scratchable Gold Foil Card -->
         <div id="scratch-container" class="border border-[#d4af37]/60 shadow-[0_18px_40px_rgba(0,0,0,0.5)] bg-gradient-to-br from-[#233e52] to-[#13222e] flex flex-col items-center justify-center p-6">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#d4af37] mb-2">SAVE THE DATE</p>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#d4af37] mb-2" data-i18n="saveTheDate">SAVE THE DATE</p>
           <h3 class="font-royal uppercase text-lg sm:text-2xl font-semibold tracking-[0.14em] text-[#f7f4eb] mb-2">
             MAHENDRA MANI &amp; DURGA MANISH
           </h3>
-          <p class="font-royal text-xs sm:text-sm font-semibold tracking-[0.18em] text-[#b8d8eb]">
+          <p class="font-royal text-xs sm:text-sm font-semibold tracking-[0.18em] text-[#b8d8eb]" data-i18n="scratchDate">
             FEBRUARY 14, 2027 &bull; BHIMAVARAM, ANDHRA PRADESH
           </p>
-          <p class="text-[11px] sm:text-xs text-[#f7f4eb]/80 mt-2">
+          <p class="text-[11px] sm:text-xs text-[#f7f4eb]/80 mt-2" data-i18n="scratchSub">
             Doddanapudi Village, Kalla Mandal, West Godavari
           </p>
           <canvas id="scratch-canvas"></canvas>
         </div>
 
         <div class="mt-7 flex flex-col items-center gap-3">
-          <button id="quick-reveal-btn" onclick="quickReveal()" class="text-xs font-royal tracking-[0.22em] px-7 py-2.5 rounded-full border border-[#d4af37]/70 text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition">
+          <button id="quick-reveal-btn" onclick="quickReveal()" class="text-xs font-royal tracking-[0.22em] px-7 py-2.5 rounded-full border border-[#d4af37]/70 text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition" data-i18n="quickReveal">
             QUICK REVEAL
           </button>
-          <span class="text-[10px] tracking-[0.3em] text-[#b8d8eb]/75 mt-2">SCROLL TO EXPLORE</span>
+          <span class="text-[10px] tracking-[0.3em] text-[#b8d8eb]/75 mt-2" data-i18n="scrollExplore">SCROLL TO EXPLORE</span>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- OUR STORY SECTION (#story — LIGHT CREAM BAND, ZIG-ZAG LAYOUT)       -->
+    <!-- OUR STORY SECTION (#story — LIGHT CREAM BAND, ANIME PORTRAITS)      -->
     <!-- =================================================================== -->
     <section id="story" class="py-20 sm:py-24 px-4 relative z-10 bg-[#f7f4eb] text-[#182b3a]">
       <div class="max-w-5xl mx-auto">
         <div class="text-center mb-16">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2">Our Journey Together</p>
-          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]">Our Story</h2>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2" data-i18n="storyEyebrow">Our Journey Together</p>
+          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]" data-i18n="storyHeading">Our Story</h2>
           <div class="w-24 h-px bg-[#d4af37] mx-auto mt-4"></div>
         </div>
 
         <div class="space-y-16 sm:space-y-20">
-          <!-- Milestone 1: Image Left / Text Right -->
+          <!-- Milestone 1 -->
           <div class="group grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
-            <div class="relative aspect-[4/3] rounded-[3.25rem_0.85rem_3.25rem_0.85rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#233e52] via-[#2c4e66] to-[#182b3a] flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="relative aspect-[4/3] rounded-[3.25rem_0.85rem_3.25rem_0.85rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#233e52] via-[#2c4e66] to-[#182b3a]">
               <img src="./assets/images/story-meet.jpg" alt="First Meeting — Anime portrait of MAHENDRA MANI &amp; DURGA MANISH over filter coffee"
                    loading="lazy"
                    onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-center z-10" />
-              <span class="font-royal text-xs tracking-[0.24em] text-[#f2dfb3] uppercase">Chapter I</span>
-              <p class="font-royal uppercase text-lg tracking-[0.16em] text-white mt-1">First Meeting</p>
             </div>
             <div class="text-center md:text-left px-2">
-              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2">Where It All Began</p>
-              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4">First Meeting</h3>
-              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed">
-                A warm introduction brought <span class="font-semibold">MAHENDRA MANI</span> and <span class="font-semibold">DURGA MANISH</span> together. What started as a graceful conversation soon turned into effortless understanding and shared laughter.
+              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2" data-i18n="story1Tag">Where It All Began</p>
+              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4" data-i18n="story1Title">First Meeting</h3>
+              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed" data-i18n="story1Body">
+                A warm introduction brought MAHENDRA MANI and DURGA MANISH together. What started as a graceful conversation soon turned into effortless understanding and shared laughter.
               </p>
             </div>
           </div>
 
-          <!-- Milestone 2: Text Left / Image Right -->
+          <!-- Milestone 2 -->
           <div class="group grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
             <div class="order-2 md:order-1 text-center md:text-right px-2">
-              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2">Laughter &amp; Blessings</p>
-              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4">The First Date &amp; Togetherness</h3>
-              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed">
-                Long sunlit conversations turned into cherished memories. Soon, the <span class="font-semibold">RAVURI</span> and <span class="font-semibold">KOLLI</span> families came together with joy and tradition, uniting two homes filled with love, respect, and South Indian values.
+              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2" data-i18n="story2Tag">Laughter &amp; Blessings</p>
+              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4" data-i18n="story2Title">The First Date &amp; Togetherness</h3>
+              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed" data-i18n="story2Body">
+                Long sunlit conversations turned into cherished memories. Soon, the RAVURI and KOLLI families came together with joy and tradition, uniting two homes filled with love, respect, and South Indian values.
               </p>
             </div>
-            <div class="order-1 md:order-2 relative aspect-[4/3] rounded-[0.85rem_3.25rem_0.85rem_3.25rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#182b3a] via-[#233e52] to-[#325770] flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="order-1 md:order-2 relative aspect-[4/3] rounded-[0.85rem_3.25rem_0.85rem_3.25rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#182b3a] via-[#233e52] to-[#325770]">
               <img src="./assets/images/story-date.jpg" alt="The First Date — Anime portrait of MAHENDRA MANI &amp; DURGA MANISH laughing on a sunlit bench"
                    loading="lazy"
                    onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-center z-10" />
-              <span class="font-royal text-xs tracking-[0.24em] text-[#f2dfb3] uppercase">Chapter II</span>
-              <p class="font-royal uppercase text-lg tracking-[0.16em] text-white mt-1">The First Date</p>
             </div>
           </div>
 
-          <!-- Milestone 3: Image Left / Text Right -->
+          <!-- Milestone 3 -->
           <div class="group grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-center">
-            <div class="relative aspect-[4/3] rounded-[3.25rem_0.85rem_3.25rem_0.85rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#233e52] via-[#1c3344] to-[#13222e] flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="relative aspect-[4/3] rounded-[3.25rem_0.85rem_3.25rem_0.85rem] overflow-hidden border border-[#d4af37]/50 shadow-[0_18px_42px_-12px_rgba(24,43,58,0.28)] bg-gradient-to-br from-[#233e52] via-[#1c3344] to-[#13222e]">
               <img src="./assets/images/story-proposal.jpg" alt="The Wedding Promise — Anime portrait of MAHENDRA MANI &amp; DURGA MANISH exchanging rings"
                    loading="lazy"
                    onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-center z-10" />
-              <span class="font-royal text-xs tracking-[0.24em] text-[#f2dfb3] uppercase">Chapter III</span>
-              <p class="font-royal uppercase text-lg tracking-[0.16em] text-white mt-1">The Wedding Promise</p>
             </div>
             <div class="text-center md:text-left px-2">
-              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2">February 14, 2027</p>
-              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4">The Wedding Promise</h3>
-              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed">
-                Surrounded by loved ones in Doddanapudi Village, Bhimavaram, <span class="font-semibold">MAHENDRA MANI</span> and <span class="font-semibold">DURGA MANISH</span> will take the sacred seven steps together and begin a lifetime of devotion and joy.
+              <p class="font-royal text-[11px] tracking-[0.24em] text-[#9a7b21] uppercase mb-2" data-i18n="story3Tag">February 14, 2027</p>
+              <h3 class="font-royal text-2xl sm:text-3xl text-[#182b3a] mb-4" data-i18n="story3Title">The Wedding Promise</h3>
+              <p class="text-sm sm:text-base text-[#182b3a]/80 leading-relaxed" data-i18n="story3Body">
+                Surrounded by loved ones in Doddanapudi Village, Bhimavaram, MAHENDRA MANI and DURGA MANISH will take the sacred seven steps together and begin a lifetime of devotion and joy.
               </p>
             </div>
           </div>
@@ -438,147 +610,142 @@
     <section id="events" class="py-20 sm:py-24 px-4 relative z-10 bg-gradient-to-b from-[#182b3a] via-[#20384a] to-[#182b3a] text-[#f7f4eb]">
       <div class="max-w-7xl mx-auto">
         <div class="text-center mb-14">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#b8d8eb] uppercase mb-2">Royal Functions &amp; Rituals</p>
-          <h2 class="font-royal text-3xl sm:text-5xl text-gold-gradient">The Celebrations</h2>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#b8d8eb] uppercase mb-2" data-i18n="eventsEyebrow">Royal Functions &amp; Rituals</p>
+          <h2 class="font-royal text-3xl sm:text-5xl text-gold-gradient" data-i18n="eventsHeading">The Celebrations</h2>
           <div class="w-24 h-px bg-[#d4af37]/60 mx-auto mt-4"></div>
         </div>
 
-        <!-- 4-Column Responsive Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <!-- Event 1: Engagement / Ring Ceremony -->
+          <!-- Event 1 -->
           <div class="group glass-dark rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1">
             <div>
               <div class="relative m-3 mb-0 aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-[#2b4d66] to-[#13222e] border border-[#d4af37]/30">
                 <img src="./assets/images/event-ring.jpg" alt="Engagement / Ring Ceremony — MAHENDRA MANI &amp; DURGA MANISH"
-                     loading="lazy"
-                     onerror="this.style.display='none'"
+                     loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
-                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">Event 01</span>
-                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md">Ring Ceremony</h3>
+                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 01</span>
+                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev1Title">Ring Ceremony</h3>
                 </div>
               </div>
               <div class="p-5">
-                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium">THU, FEB 11, 2027 &bull; 6:30 PM</p>
-                <p class="text-xs text-[#f7f4eb]/80 mt-1.5">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
-                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full">
+                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium" data-i18n="ev1Date">THU, FEB 11, 2027 &bull; 6:30 PM</p>
+                <p class="text-xs text-[#f7f4eb]/80 mt-1.5" data-i18n="venueShort">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
+                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full" data-i18n="ev1Dress">
                   Dress: Elegant Traditional
                 </span>
               </div>
             </div>
             <div class="p-5 pt-0 space-y-2">
               <a href="https://www.google.com/maps/search/?api=1&query=Doddanapudi+Village+Kalla+Mandal+Bhimavaram+West+Godavari+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition">
+                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition" data-i18n="getDirections">
                 GET DIRECTIONS
               </a>
               <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=MAHENDRA+MANI+%26+DURGA+MANISH+Engagement&dates=20270211T130000Z/20270211T160000Z&location=Doddanapudi+Village,+Kalla+Mandal,+Bhimavaram,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition">
+                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition" data-i18n="addCalendar">
                 + Add to Google Calendar
               </a>
             </div>
           </div>
 
-          <!-- Event 2: Haldi & Pellikuthuru -->
+          <!-- Event 2 -->
           <div class="group glass-dark rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1">
             <div>
               <div class="relative m-3 mb-0 aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-[#34596f] to-[#182b3a] border border-[#d4af37]/30">
                 <img src="./assets/images/event-haldi.jpg" alt="Haldi &amp; Pellikuthuru — MAHENDRA MANI &amp; DURGA MANISH"
-                     loading="lazy"
-                     onerror="this.style.display='none'"
+                     loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
-                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">Event 02</span>
-                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md">Haldi &amp; Pellikuthuru</h3>
+                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 02</span>
+                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev2Title">Haldi &amp; Pellikuthuru</h3>
                 </div>
               </div>
               <div class="p-5">
-                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium">FRI, FEB 12, 2027 &bull; 9:00 AM</p>
-                <p class="text-xs text-[#f7f4eb]/80 mt-1.5">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
-                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full">
+                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium" data-i18n="ev2Date">FRI, FEB 12, 2027 &bull; 9:00 AM</p>
+                <p class="text-xs text-[#f7f4eb]/80 mt-1.5" data-i18n="venueShort">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
+                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full" data-i18n="ev2Dress">
                   Dress: Yellow / White Traditional
                 </span>
               </div>
             </div>
             <div class="p-5 pt-0 space-y-2">
               <a href="https://www.google.com/maps/search/?api=1&query=Doddanapudi+Village+Kalla+Mandal+Bhimavaram+West+Godavari+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition">
+                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition" data-i18n="getDirections">
                 GET DIRECTIONS
               </a>
               <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Haldi+%26+Pellikuthuru+-+MAHENDRA+MANI+%26+DURGA+MANISH&dates=20270212T033000Z/20270212T063000Z&location=Doddanapudi+Village,+Kalla+Mandal,+Bhimavaram,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition">
+                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition" data-i18n="addCalendar">
                 + Add to Google Calendar
               </a>
             </div>
           </div>
 
-          <!-- Event 3: Sangeet & Mehndi -->
+          <!-- Event 3 -->
           <div class="group glass-dark rounded-2xl overflow-hidden flex flex-col justify-between transition duration-300 hover:-translate-y-1">
             <div>
               <div class="relative m-3 mb-0 aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-[#233e52] to-[#13222e] border border-[#d4af37]/30">
                 <img src="./assets/images/event-mehndi.jpg" alt="Sangeet &amp; Mehndi — MAHENDRA MANI with bridesmaids"
-                     loading="lazy"
-                     onerror="this.style.display='none'"
+                     loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
-                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">Event 03</span>
-                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md">Sangeet &amp; Mehndi</h3>
+                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 03</span>
+                  <h3 class="font-royal text-xl text-white leading-snug drop-shadow-md" data-i18n="ev3Title">Sangeet &amp; Mehndi</h3>
                 </div>
               </div>
               <div class="p-5">
-                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium">SAT, FEB 13, 2027 &bull; 7:00 PM</p>
-                <p class="text-xs text-[#f7f4eb]/80 mt-1.5">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
-                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full">
+                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium" data-i18n="ev3Date">SAT, FEB 13, 2027 &bull; 7:00 PM</p>
+                <p class="text-xs text-[#f7f4eb]/80 mt-1.5" data-i18n="venueShort">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
+                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/45 text-[#f2dfb3] px-2.5 py-1 rounded-full" data-i18n="ev3Dress">
                   Dress: Royal Indo-Western
                 </span>
               </div>
             </div>
             <div class="p-5 pt-0 space-y-2">
               <a href="https://www.google.com/maps/search/?api=1&query=Doddanapudi+Village+Kalla+Mandal+Bhimavaram+West+Godavari+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition">
+                 class="block w-full text-center py-2.5 rounded-full border border-[#d4af37]/65 text-[10px] font-royal tracking-[0.2em] text-[#f2dfb3] hover:bg-[#d4af37] hover:text-[#182b3a] transition" data-i18n="getDirections">
                 GET DIRECTIONS
               </a>
               <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Sangeet+%26+Mehndi+-+MAHENDRA+MANI+%26+DURGA+MANISH&dates=20270213T133000Z/20270213T163000Z&location=Doddanapudi+Village,+Kalla+Mandal,+Bhimavaram,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition">
+                 class="block w-full text-center text-[10px] text-[#b8d8eb] hover:text-[#f2dfb3] tracking-wider transition" data-i18n="addCalendar">
                 + Add to Google Calendar
               </a>
             </div>
           </div>
 
-          <!-- Event 4: The Wedding (Muhurtham) -->
+          <!-- Event 4 -->
           <div class="group glass-dark rounded-2xl overflow-hidden flex flex-col justify-between border-[#d4af37]/75 relative transition duration-300 hover:-translate-y-1">
-            <div class="absolute top-5 right-5 z-40 bg-[#d4af37] text-[#182b3a] text-[9px] font-royal font-bold px-2.5 py-0.5 rounded-full tracking-widest shadow-lg">
+            <div class="absolute top-5 right-5 z-40 bg-[#d4af37] text-[#182b3a] text-[9px] font-royal font-bold px-2.5 py-0.5 rounded-full tracking-widest shadow-lg" data-i18n="mainEvent">
               MAIN EVENT
             </div>
             <div>
               <div class="relative m-3 mb-0 aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-[#2d516b] via-[#1f394c] to-[#13222e] border border-[#d4af37]/45">
                 <img src="./assets/images/event-wedding.jpg" alt="The Wedding (Muhurtham) — MAHENDRA MANI &amp; DURGA MANISH"
-                     loading="lazy"
-                     onerror="this.style.display='none'"
+                     loading="lazy" onerror="this.style.display='none'"
                      class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
                 <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0d1922]/92 via-[#0d1922]/45 to-transparent z-20 pointer-events-none"></div>
                 <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-left">
-                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">Event 04</span>
-                  <h3 class="font-royal text-xl text-gold-gradient leading-snug drop-shadow-md">The Wedding</h3>
+                  <span class="block font-royal text-[9px] tracking-[0.26em] text-[#f2dfb3]/90 uppercase">EVENT 04</span>
+                  <h3 class="font-royal text-xl text-gold-gradient leading-snug drop-shadow-md" data-i18n="ev4Title">The Wedding</h3>
                 </div>
               </div>
               <div class="p-5">
-                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium">SUN, FEB 14, 2027 &bull; 9:00 AM</p>
-                <p class="text-xs text-[#f7f4eb]/80 mt-1.5">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
-                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/60 text-[#f2dfb3] px-2.5 py-1 rounded-full">
+                <p class="text-[11px] tracking-[0.14em] text-[#b8d8eb] font-medium" data-i18n="ev4Date">SUN, FEB 14, 2027 &bull; 9:00 AM</p>
+                <p class="text-xs text-[#f7f4eb]/80 mt-1.5" data-i18n="venueShort">Doddanapudi Village, Kalla Mandal, Bhimavaram</p>
+                <span class="inline-block mt-3 text-[10px] font-royal tracking-wider border border-[#d4af37]/60 text-[#f2dfb3] px-2.5 py-1 rounded-full" data-i18n="ev4Dress">
                   Dress: Traditional Silk / Kanjeevaram
                 </span>
               </div>
             </div>
             <div class="p-5 pt-0 space-y-2">
               <a href="https://www.google.com/maps/search/?api=1&query=Doddanapudi+Village+Kalla+Mandal+Bhimavaram+West+Godavari+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center py-2.5 rounded-full bg-[#d4af37] text-[#182b3a] font-semibold text-[10px] font-royal tracking-[0.2em] hover:bg-[#f2dfb3] transition">
+                 class="block w-full text-center py-2.5 rounded-full bg-[#d4af37] text-[#182b3a] font-semibold text-[10px] font-royal tracking-[0.2em] hover:bg-[#f2dfb3] transition" data-i18n="getDirections">
                 GET DIRECTIONS
               </a>
               <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Wedding+of+MAHENDRA+MANI+%26+DURGA+MANISH&dates=20270214T033000Z/20270214T070000Z&location=Doddanapudi+Village,+Kalla+Mandal,+Bhimavaram,+Andhra+Pradesh" target="_blank" rel="noopener noreferrer"
-                 class="block w-full text-center text-[10px] text-[#f2dfb3] hover:text-white tracking-wider transition">
+                 class="block w-full text-center text-[10px] text-[#f2dfb3] hover:text-white tracking-wider transition" data-i18n="addCalendar">
                 + Add to Google Calendar
               </a>
             </div>
@@ -593,82 +760,78 @@
     <section id="gallery" class="py-20 sm:py-24 px-4 relative z-10 bg-[#f7f4eb] text-[#182b3a]">
       <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2">Treasured Memories</p>
-          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]">Captured Moments</h2>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2" data-i18n="galleryEyebrow">Treasured Memories</p>
+          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]" data-i18n="galleryHeading">Captured Moments</h2>
           <div class="w-24 h-px bg-[#d4af37] mx-auto mt-4"></div>
         </div>
 
-        <!-- 3x2 Vertical Portrait Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          <!-- Slot 1: 1O3A0470.jpg -->
+          <!-- Slot 1: 1O3A0470.jpg — Couple Portrait -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40 flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40">
               <img src="./assets/images/1O3A0470.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH — Couple Portrait"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider">COUPLE PORTRAIT</p>
-              <p class="text-[11px] text-[#b8d8eb] mt-1 tracking-wider uppercase">MAHENDRA MANI &amp; DURGA MANISH</p>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
+                <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galCouple">COUPLE PORTRAIT</p>
+                <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">MAHENDRA MANI &amp; DURGA MANISH</p>
+              </div>
             </div>
           </div>
 
-          <!-- Slot 2: 1O3A7926.jpg -->
+          <!-- Slot 2: 1O3A7926.jpg — Bride Portrait -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40 flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40">
               <img src="./assets/images/1O3A7926.jpg" alt="MAHENDRA MANI RAVURI — Bride Portrait"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider">THE BRIDE</p>
-              <p class="text-[11px] text-[#b8d8eb] mt-1 tracking-wider uppercase">MAHENDRA MANI RAVURI</p>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
+                <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galBride">THE BRIDE</p>
+                <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">MAHENDRA MANI RAVURI</p>
+              </div>
             </div>
           </div>
 
-          <!-- Slot 3: 1O3A0585.jpg -->
+          <!-- Slot 3: 1O3A0585.jpg — Groom Portrait -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40 flex flex-col items-center justify-center p-6 text-center text-[#f7f4eb]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#233e52] to-[#182b3a] border border-[#d4af37]/40">
               <img src="./assets/images/1O3A0585.jpg" alt="DURGA MANISH KOLLI — Groom Portrait"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider">THE GROOM</p>
-              <p class="text-[11px] text-[#b8d8eb] mt-1 tracking-wider uppercase">DURGA MANISH KOLLI</p>
+              <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d1922]/88 via-[#0d1922]/35 to-transparent z-20 pointer-events-none"></div>
+              <div class="absolute inset-x-0 bottom-0 z-30 p-4 text-center text-white">
+                <p class="font-royal text-xs tracking-[0.2em] text-[#f2dfb3]" data-i18n="galGroom">THE GROOM</p>
+                <p class="text-[10px] tracking-wider uppercase text-[#e0eef7] mt-0.5">DURGA MANISH KOLLI</p>
+              </div>
             </div>
           </div>
 
           <!-- Slot 4: family-bride-1.jpg -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45 flex flex-col items-center justify-center p-6 text-center text-[#182b3a]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45">
               <img src="./assets/images/family-bride-1.jpg" alt="RAVURI FAMILY Portrait"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider uppercase">RAVURI FAMILY</p>
-              <p class="text-[11px] text-[#182b3a]/65 mt-1 uppercase tracking-wider">Bride's Side</p>
             </div>
           </div>
 
           <!-- Slot 5: family-groom-1.jpg -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45 flex flex-col items-center justify-center p-6 text-center text-[#182b3a]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45">
               <img src="./assets/images/family-groom-1.jpg" alt="KOLLI FAMILY Portrait"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider uppercase">KOLLI FAMILY</p>
-              <p class="text-[11px] text-[#182b3a]/65 mt-1 uppercase tracking-wider">Groom's Side</p>
             </div>
           </div>
 
           <!-- Slot 6: family-together.jpg -->
           <div class="group editorial-light rounded-2xl p-3">
-            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45 flex flex-col items-center justify-center p-6 text-center text-[#182b3a]">
+            <div class="relative aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-b from-[#e8eff4] to-[#d9e5ee] border border-[#d4af37]/45">
               <img src="./assets/images/family-together.jpg" alt="RAVURI &amp; KOLLI Families Together"
-                   loading="lazy"
-                   onerror="this.style.display='none'"
+                   loading="lazy" onerror="this.style.display='none'"
                    class="media-zoom absolute inset-0 w-full h-full object-cover object-top z-10" />
-              <p class="font-royal text-sm mt-3 tracking-wider uppercase">TOGETHERNESS &amp; BLESSINGS</p>
-              <p class="text-[11px] text-[#182b3a]/65 mt-1 uppercase tracking-wider">RAVURI &amp; KOLLI FAMILIES</p>
             </div>
           </div>
         </div>
@@ -681,57 +844,55 @@
     <section id="family" class="py-16 sm:py-20 px-4 relative z-10 bg-[#f7f4eb] text-[#182b3a] border-t border-[#d4af37]/30">
       <div class="max-w-5xl mx-auto">
         <div class="text-center mb-14">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2">Pillars of Love &amp; Blessings</p>
-          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]">Our Family</h2>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2" data-i18n="familyEyebrow">Pillars of Love &amp; Blessings</p>
+          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]" data-i18n="familyHeading">Our Family</h2>
           <div class="w-24 h-px bg-[#d4af37] mx-auto mt-4"></div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <!-- Bride's Side -->
           <div class="rounded-3xl border-2 border-dashed border-[#d4af37] bg-[#fffdf8] p-8 text-center shadow-sm">
-            <p class="font-royal text-xs tracking-[0.25em] text-[#9a7b21] uppercase">Bride's Side</p>
+            <p class="font-royal text-xs tracking-[0.25em] text-[#9a7b21] uppercase" data-i18n="brideSide">Bride's Side</p>
             <h3 class="font-royal uppercase tracking-[0.14em] text-xl text-[#182b3a] mt-2 mb-6">RAVURI FAMILY</h3>
             <div class="space-y-4 text-sm">
               <div class="pb-4 border-b border-[#d4af37]/25">
-                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Bride</p>
+                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relBride">Bride</p>
                 <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">MAHENDRA MANI RAVURI</p>
               </div>
               <div class="pb-4 border-b border-[#d4af37]/25">
-                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Father</p>
+                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relFather">Father</p>
                 <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">SRI RAVURI VENKATA SATYANARAYA MURTHY</p>
               </div>
               <div class="pb-4 border-b border-[#d4af37]/25">
-                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Mother</p>
+                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relMother">Mother</p>
                 <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">SMT. RAVURI SITA MAHA LAKSHMI</p>
               </div>
               <div>
-                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Brother</p>
+                <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relBrother">Brother</p>
                 <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">VEERA RAGHAVA SAI MANIKANTHA RAVURI</p>
               </div>
             </div>
           </div>
 
-          <!-- Groom's Side -->
           <div class="rounded-3xl border-2 border-dashed border-[#d4af37] bg-[#fffdf8] p-8 text-center shadow-sm flex flex-col justify-between">
             <div>
-              <p class="font-royal text-xs tracking-[0.25em] text-[#9a7b21] uppercase">Groom's Side</p>
+              <p class="font-royal text-xs tracking-[0.25em] text-[#9a7b21] uppercase" data-i18n="groomSide">Groom's Side</p>
               <h3 class="font-royal uppercase tracking-[0.14em] text-xl text-[#182b3a] mt-2 mb-6">KOLLI FAMILY</h3>
               <div class="space-y-4 text-sm">
                 <div class="pb-4 border-b border-[#d4af37]/25">
-                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Groom</p>
+                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relGroom">Groom</p>
                   <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">DURGA MANISH KOLLI</p>
                 </div>
                 <div class="pb-4 border-b border-[#d4af37]/25">
-                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Father</p>
+                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relFather">Father</p>
                   <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">KOLLI PEDDI RAJU</p>
                 </div>
                 <div>
-                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1">Mother</p>
+                  <p class="text-[10px] tracking-[0.2em] text-[#9a7b21] uppercase mb-1" data-i18n="relMother">Mother</p>
                   <p class="font-royal uppercase tracking-[0.08em] font-semibold text-[#182b3a]">KOLLI KUSUMA KUMARI</p>
                 </div>
               </div>
             </div>
-            <p class="font-royal text-[10px] tracking-[0.22em] text-[#9a7b21]/85 uppercase mt-8 pt-4 border-t border-[#d4af37]/20">
+            <p class="font-royal text-[10px] tracking-[0.22em] text-[#9a7b21]/85 uppercase mt-8 pt-4 border-t border-[#d4af37]/20" data-i18n="loveBlessings">
               WITH LOVE &amp; BLESSINGS
             </p>
           </div>
@@ -745,18 +906,17 @@
     <section id="venue" class="py-16 sm:py-24 px-4 relative z-10 bg-[#f7f4eb] text-[#182b3a] border-t border-[#d4af37]/30">
       <div class="max-w-6xl mx-auto">
         <div class="text-center mb-14">
-          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2">Location &amp; Logistics</p>
-          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]">The Destination</h2>
+          <p class="font-royal text-xs tracking-[0.28em] text-[#9a7b21] uppercase mb-2" data-i18n="venueEyebrow">Location &amp; Logistics</p>
+          <h2 class="font-royal text-3xl sm:text-5xl text-[#182b3a]" data-i18n="venueHeading">The Destination</h2>
           <div class="w-24 h-px bg-[#d4af37] mx-auto mt-4"></div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          <!-- Left: Styled Venue Map Card -->
           <div class="rounded-3xl border border-[#d4af37]/40 shadow-xl p-6 sm:p-8 flex flex-col justify-between bg-gradient-to-br from-[#233e52] to-[#182b3a] text-[#f7f4eb]">
             <div>
-              <p class="font-royal text-[11px] tracking-[0.24em] text-[#f2dfb3] uppercase mb-2">Wedding Venue</p>
-              <h3 class="font-royal text-2xl sm:text-3xl text-white">Doddanapudi Village</h3>
-              <p class="text-sm text-[#b8d8eb] mt-2">
+              <p class="font-royal text-[11px] tracking-[0.24em] text-[#f2dfb3] uppercase mb-2" data-i18n="weddingVenueLabel">Wedding Venue</p>
+              <h3 class="font-royal text-2xl sm:text-3xl text-white" data-i18n="venueName">Doddanapudi Village</h3>
+              <p class="text-sm text-[#b8d8eb] mt-2" data-i18n="venueAddress">
                 Kalla Mandal, Bhimavaram, West Godavari District, Andhra Pradesh
               </p>
               <div class="mt-6 h-48 rounded-2xl border border-[#d4af37]/40 bg-[#13222e]/60 flex flex-col items-center justify-center p-4 text-center">
@@ -765,38 +925,37 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                 </svg>
                 <span class="text-xs text-[#f7f4eb]/85 font-medium">Bhimavaram &bull; West Godavari</span>
-                <span class="text-[11px] text-[#b8d8eb]/80 mt-1">Interactive GPS Navigation Available</span>
+                <span class="text-[11px] text-[#b8d8eb]/80 mt-1" data-i18n="gpsAvail">Interactive GPS Navigation Available</span>
               </div>
             </div>
             <a href="https://www.google.com/maps/search/?api=1&query=Doddanapudi+Village+Kalla+Mandal+Bhimavaram+West+Godavari+Andhra+Pradesh"
                target="_blank" rel="noopener noreferrer"
-               class="mt-6 inline-block text-center w-full py-3.5 rounded-full bg-[#d4af37] text-[#182b3a] font-royal font-semibold text-xs tracking-[0.2em] hover:bg-[#f2dfb3] transition shadow-lg">
+               class="mt-6 inline-block text-center w-full py-3.5 rounded-full bg-[#d4af37] text-[#182b3a] font-royal font-semibold text-xs tracking-[0.2em] hover:bg-[#f2dfb3] transition shadow-lg" data-i18n="openMapsBtn">
               OPEN LIVE NAVIGATION IN GOOGLE MAPS
             </a>
           </div>
 
-          <!-- Right: Stacked Travel Information Cards -->
           <div class="flex flex-col justify-between gap-5">
             <div class="editorial-light rounded-2xl p-6">
-              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1">Nearest Airport</p>
+              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1" data-i18n="airportLabel">Nearest Airport</p>
               <h3 class="font-royal text-lg text-[#182b3a]">Rajahmundry (RJA) / Vijayawada (VGA)</h3>
-              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed">
+              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed" data-i18n="airportBody">
                 Both airports offer convenient domestic connectivity, with direct highway drives to Bhimavaram and Doddanapudi Village.
               </p>
             </div>
 
             <div class="editorial-light rounded-2xl p-6">
-              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1">Nearest Railway Station</p>
+              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1" data-i18n="railLabel">Nearest Railway Station</p>
               <h3 class="font-royal text-lg text-[#182b3a]">Bhimavaram Town Junction (BVRT)</h3>
-              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed">
+              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed" data-i18n="railBody">
                 Well-connected via major express trains across Andhra Pradesh and neighboring states. Local taxis and autos are readily available.
               </p>
             </div>
 
             <div class="editorial-light rounded-2xl p-6">
-              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1">Local Directions &amp; Hospitality</p>
-              <h3 class="font-royal text-lg text-[#182b3a]">Welcome to Our Village</h3>
-              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed">
+              <p class="font-royal text-[11px] tracking-[0.22em] text-[#9a7b21] uppercase mb-1" data-i18n="hospLabel">Local Directions &amp; Hospitality</p>
+              <h3 class="font-royal text-lg text-[#182b3a]" data-i18n="hospTitle">Welcome to Our Village</h3>
+              <p class="text-xs sm:text-sm text-[#182b3a]/75 mt-1.5 leading-relaxed" data-i18n="hospBody">
                 From Bhimavaram town center, take the Kalla Mandal road toward Doddanapudi Village. Our families warmly look forward to welcoming you with traditional Andhra hospitality.
               </p>
             </div>
@@ -807,26 +966,340 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- FOOTER (DARK PASTEL BLUE BAND)                                        -->
+  <!-- FOOTER                                                                -->
   <!-- ===================================================================== -->
   <footer class="bg-gradient-to-b from-[#182b3a] to-[#13222e] border-t border-[#d4af37]/30 py-14 px-4 text-center text-[#f7f4eb]">
     <p class="font-royal uppercase text-xl sm:text-3xl font-semibold tracking-[0.18em] text-gold-gradient">
       MAHENDRA MANI &amp; DURGA MANISH
     </p>
-    <p class="font-royal text-[11px] tracking-[0.26em] text-[#b8d8eb] uppercase mt-3">
+    <p class="font-royal text-[11px] tracking-[0.26em] text-[#b8d8eb] uppercase mt-3" data-i18n="footerBlessing">
       May Lord Venkateswara Bless This Sacred Union
     </p>
-    <p class="text-[11px] text-[#f7f4eb]/55 mt-4 tracking-widest uppercase">
+    <div class="mt-5">
+      <button type="button" onclick="replayMandapamIntro()"
+              class="text-[10px] font-royal tracking-[0.22em] text-[#f2dfb3] hover:text-white border border-[#d4af37]/45 hover:border-[#d4af37] px-4 py-1.5 rounded-full transition" data-i18n="replayIntro">
+        ↻ REPLAY MANDAPAM ENTRANCE
+      </button>
+    </div>
+    <p class="text-[11px] text-[#f7f4eb]/55 mt-5 tracking-widest uppercase">
       &copy; 2026–2027 MAHENDRA MANI &amp; DURGA MANISH &bull; Doddanapudi Village, Bhimavaram
     </p>
   </footer>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT: Particles, Falling Leaves, Countdown, Audio (Kalyani),    -->
-  <!--             Confetti, Active Nav & Interactive Scratch-to-Reveal Card -->
+  <!-- JAVASCRIPT: i18n (EN/TE/HI), Welcome Gate, Mandapam Walk Intro,       -->
+  <!--             Leaves, Countdown, Romantic Audio, Confetti, Scratch Card -->
   <!-- ===================================================================== -->
   <script>
-    // 1. Subtle Floating Upward Petal / Gold-Dust Particles
+    // 1. Multi-language translations (English / Telugu / Hindi)
+    const I18N = {
+      en: {
+        enterBtn: "ENTER THE CELEBRATION",
+        musicHint: "Gentle romantic music will play as we welcome you",
+        skipIntro: "SKIP INTRO",
+        introCaptions: [
+          "With the blessings of our families…",
+          "Walk with us, hand in hand…",
+          "Welcome to our Kalyana Mandapam"
+        ],
+        navHome: "HOME", navStory: "STORY", navEvents: "EVENTS", navGallery: "GALLERY", navFamily: "FAMILY", navVenue: "VENUE",
+        playMusic: "PLAY MUSIC", pauseMusic: "PAUSE MUSIC", popConfetti: "POP CONFETTI",
+        heroEyebrow1: "Together With Their Families",
+        heroEyebrow2: "Cordially Invite You To Celebrate The Royal Wedding Of",
+        heroDate: "FEBRUARY 14, 2027",
+        heroVenueLine: "Doddanapudi Village, Kalla Mandal • Bhimavaram, West Godavari, Andhra Pradesh",
+        countdownTitle: "✧ COUNTDOWN TO THE ROYAL CELEBRATION ✧",
+        cdDays: "DAYS", cdHours: "HOURS", cdMinutes: "MINUTES", cdSeconds: "SECONDS",
+        scratchEyebrow: "Interactive Royal Invitation",
+        scratchTitle: "Scratch to Reveal the Wedding Date",
+        saveTheDate: "SAVE THE DATE",
+        scratchDate: "FEBRUARY 14, 2027 • BHIMAVARAM, ANDHRA PRADESH",
+        scratchSub: "Doddanapudi Village, Kalla Mandal, West Godavari",
+        scratchCanvasText: "✦ SCRATCH HERE TO REVEAL ✦",
+        quickReveal: "QUICK REVEAL",
+        scrollExplore: "SCROLL TO EXPLORE",
+        storyEyebrow: "Our Journey Together", storyHeading: "Our Story",
+        story1Tag: "Where It All Began", story1Title: "First Meeting",
+        story1Body: "A warm introduction brought MAHENDRA MANI and DURGA MANISH together. What started as a graceful conversation soon turned into effortless understanding and shared laughter.",
+        story2Tag: "Laughter & Blessings", story2Title: "The First Date & Togetherness",
+        story2Body: "Long sunlit conversations turned into cherished memories. Soon, the RAVURI and KOLLI families came together with joy and tradition, uniting two homes filled with love, respect, and South Indian values.",
+        story3Tag: "February 14, 2027", story3Title: "The Wedding Promise",
+        story3Body: "Surrounded by loved ones in Doddanapudi Village, Bhimavaram, MAHENDRA MANI and DURGA MANISH will take the sacred seven steps together and begin a lifetime of devotion and joy.",
+        eventsEyebrow: "Royal Functions & Rituals", eventsHeading: "The Celebrations",
+        ev1Title: "Ring Ceremony", ev1Date: "THU, FEB 11, 2027 • 6:30 PM", ev1Dress: "Dress: Elegant Traditional",
+        ev2Title: "Haldi & Pellikuthuru", ev2Date: "FRI, FEB 12, 2027 • 9:00 AM", ev2Dress: "Dress: Yellow / White Traditional",
+        ev3Title: "Sangeet & Mehndi", ev3Date: "SAT, FEB 13, 2027 • 7:00 PM", ev3Dress: "Dress: Royal Indo-Western",
+        ev4Title: "The Wedding", ev4Date: "SUN, FEB 14, 2027 • 9:00 AM", ev4Dress: "Dress: Traditional Silk / Kanjeevaram",
+        mainEvent: "MAIN EVENT", venueShort: "Doddanapudi Village, Kalla Mandal, Bhimavaram",
+        getDirections: "GET DIRECTIONS", addCalendar: "+ Add to Google Calendar",
+        galleryEyebrow: "Treasured Memories", galleryHeading: "Captured Moments",
+        galCouple: "COUPLE PORTRAIT", galBride: "THE BRIDE", galGroom: "THE GROOM",
+        familyEyebrow: "Pillars of Love & Blessings", familyHeading: "Our Family",
+        brideSide: "Bride's Side", groomSide: "Groom's Side",
+        relBride: "Bride", relGroom: "Groom", relFather: "Father", relMother: "Mother", relBrother: "Brother",
+        loveBlessings: "WITH LOVE & BLESSINGS",
+        venueEyebrow: "Location & Logistics", venueHeading: "The Destination",
+        weddingVenueLabel: "Wedding Venue", venueName: "Doddanapudi Village",
+        venueAddress: "Kalla Mandal, Bhimavaram, West Godavari District, Andhra Pradesh",
+        gpsAvail: "Interactive GPS Navigation Available", openMapsBtn: "OPEN LIVE NAVIGATION IN GOOGLE MAPS",
+        airportLabel: "Nearest Airport",
+        airportBody: "Both airports offer convenient domestic connectivity, with direct highway drives to Bhimavaram and Doddanapudi Village.",
+        railLabel: "Nearest Railway Station",
+        railBody: "Well-connected via major express trains across Andhra Pradesh and neighboring states. Local taxis and autos are readily available.",
+        hospLabel: "Local Directions & Hospitality", hospTitle: "Welcome to Our Village",
+        hospBody: "From Bhimavaram town center, take the Kalla Mandal road toward Doddanapudi Village. Our families warmly look forward to welcoming you with traditional Andhra hospitality.",
+        footerBlessing: "May Lord Venkateswara Bless This Sacred Union",
+        replayIntro: "↻ REPLAY MANDAPAM ENTRANCE"
+      },
+      te: {
+        enterBtn: "వేడుకలోకి ప్రవేశించండి",
+        musicHint: "మిమ్మల్ని ఆహ్వానిస్తూ మృదువైన సంగీతం వినిపిస్తుంది",
+        skipIntro: "దాటవేయి",
+        introCaptions: [
+          "మా కుటుంబ పెద్దల ఆశీస్సులతో…",
+          "చేయి చేయి కలిపి మాతో నడవండి…",
+          "మా కళ్యాణ మండపానికి హృదయపూర్వక స్వాగతం"
+        ],
+        navHome: "హోమ్", navStory: "మా కథ", navEvents: "వేడుకలు", navGallery: "చిత్రాలు", navFamily: "కుటుంబం", navVenue: "స్థలం",
+        playMusic: "సంగీతం వినండి", pauseMusic: "సంగీతం ఆపండి", popConfetti: "పూల వర్షం",
+        heroEyebrow1: "మా కుటుంబాలతో కలిసి",
+        heroEyebrow2: "రాజసం ఉట్టిపడే ఈ శుభ వివాహానికి మిమ్మల్ని సాదరంగా ఆహ్వానిస్తున్నాము",
+        heroDate: "ఫిబ్రవరి 14, 2027",
+        heroVenueLine: "దొడ్డనపూడి గ్రామం, కల్ల మండలం • భీమవరం, పశ్చిమ గోదావరి, ఆంధ్రప్రదేశ్",
+        countdownTitle: "✧ శుభ ముహూర్తానికి మిగిలిన సమయం ✧",
+        cdDays: "రోజులు", cdHours: "గంటలు", cdMinutes: "నిమిషాలు", cdSeconds: "సెకన్లు",
+        scratchEyebrow: "ప్రత్యేక ఆహ్వాన పత్రిక",
+        scratchTitle: "వివాహ తేదీని చూడటానికి స్క్రాచ్ చేయండి",
+        saveTheDate: "తేదీని గుర్తుంచుకోండి",
+        scratchDate: "ఫిబ్రవరి 14, 2027 • భీమవరం, ఆంధ్రప్రదేశ్",
+        scratchSub: "దొడ్డనపూడి గ్రామం, కల్ల మండలం, పశ్చిమ గోదావరి",
+        scratchCanvasText: "✦ తేదీ చూడటానికి ఇక్కడ స్క్రాచ్ చేయండి ✦",
+        quickReveal: "వెంటనే చూడండి",
+        scrollExplore: "మరిన్ని వివరాలకు స్క్రోల్ చేయండి",
+        storyEyebrow: "మా ప్రేమ ప్రయాణం", storyHeading: "మా కథ",
+        story1Tag: "ప్రారంభం", story1Title: "మొదటి పరిచయం",
+        story1Body: "ఒక ఆత్మీయ పరిచయం MAHENDRA MANI మరియు DURGA MANISH లను కలిపింది. మృదువైన సంభాషణగా మొదలైన ఆ క్షణాలు త్వరలోనే అద్భుతమైన అవగాహనగా, చిరునవ్వుల ప్రయాణంగా మారాయి.",
+        story2Tag: "ఆనందం & ఆశీస్సులు", story2Title: "మొదటి సమావేశం & ఐక్యత",
+        story2Body: "అందమైన సంభాషణలు మధురమైన జ్ఞాపకాలుగా మారాయి. RAVURI మరియు KOLLI కుటుంబాలు సంప్రదాయం, ప్రేమ మరియు గౌరవంతో సంతోషంగా ఒక్కటయ్యాయి.",
+        story3Tag: "ఫిబ్రవరి 14, 2027", story3Title: "కళ్యాణ వాగ్దానం",
+        story3Body: "దొడ్డనపూడి గ్రామం, భీమవరంలో ఆత్మీయుల సమక్షంలో MAHENDRA MANI మరియు DURGA MANISH ఏడడుగులు వేసి జీవితాంతం ప్రేమానురాగాలతో కలిసి సాగనున్నారు.",
+        eventsEyebrow: "శుభకార్యాలు & వేడుకలు", eventsHeading: "వేడుకలు",
+        ev1Title: "నిశ్చితార్థం / రింగ్ సెరిమనీ", ev1Date: "గురు, ఫిబ్ర 11, 2027 • సాయంత్రం 6:30", ev1Dress: "వస్త్రధారణ: సంప్రదాయ దుస్తులు",
+        ev2Title: "హల్దీ & పెళ్లికూతురు", ev2Date: "శుక్ర, ఫిబ్ర 12, 2027 • ఉదయం 9:00", ev2Dress: "వస్త్రధారణ: పసుపు / తెలుపు",
+        ev3Title: "సంగీత్ & మెహందీ", ev3Date: "శని, ఫిబ్ర 13, 2027 • రాత్రి 7:00", ev3Dress: "వస్త్రధారణ: రాయల్ ఇండో-వెస్టర్న్",
+        ev4Title: "శుభ వివాహం (ముహూర్తం)", ev4Date: "ఆది, ఫిబ్ర 14, 2027 • ఉదయం 9:00", ev4Dress: "వస్త్రధారణ: పట్టు / కంచి పట్టు",
+        mainEvent: "ప్రధాన వేడుక", venueShort: "దొడ్డనపూడి గ్రామం, కల్ల మండలం, భీమవరం",
+        getDirections: "దారి చూడండి", addCalendar: "+ గూగుల్ క్యాలెండర్‌లో చేర్చండి",
+        galleryEyebrow: "మధుర జ్ఞాపకాలు", galleryHeading: "చిత్రమాలిక",
+        galCouple: "జంట చిత్రం", galBride: "వధువు", galGroom: "వరుడు",
+        familyEyebrow: "ప్రేమ & ఆశీస్సుల మూలస్తంభాలు", familyHeading: "మా కుటుంబం",
+        brideSide: "వధువు తరపున", groomSide: "వరుడి తరపున",
+        relBride: "వధువు", relGroom: "వరుడు", relFather: "తండ్రి", relMother: "తల్లి", relBrother: "సోదరుడు",
+        loveBlessings: "ప్రేమ మరియు ఆశీస్సులతో",
+        venueEyebrow: "స్థలం & ప్రయాణ వివరాలు", venueHeading: "కళ్యాణ వేదిక",
+        weddingVenueLabel: "వివాహ స్థలం", venueName: "దొడ్డనపూడి గ్రామం",
+        venueAddress: "కల్ల మండలం, భీమవరం, పశ్చిమ గోదావరి జిల్లా, ఆంధ్రప్రదేశ్",
+        gpsAvail: "లైవ్ GPS నావిగేషన్ అందుబాటులో ఉంది", openMapsBtn: "గూగుల్ మ్యాప్స్‌లో తెరవండి",
+        airportLabel: "సమీప విమానాశ్రయం",
+        airportBody: "రాజమండ్రి మరియు విజయవాడ విమానాశ్రయాల నుండి భీమవరం మరియు దొడ్డనపూడి గ్రామానికి సులభంగా చేరుకోవచ్చు.",
+        railLabel: "సమీప రైల్వే స్టేషన్",
+        railBody: "భీమవరం టౌన్ జంక్షన్ నుండి ఆంధ్రప్రదేశ్ మరియు పొరుగు రాష్ట్రాలకు ఎక్స్‌ప్రెస్ రైళ్ల సౌకర్యం ఉంది. స్థానిక టాక్సీలు అందుబాటులో ఉంటాయి.",
+        hospLabel: "స్థానిక మార్గం & ఆతిథ్యం", hospTitle: "మా గ్రామానికి స్వాగతం",
+        hospBody: "భీమవరం పట్టణం నుండి కల్ల మండలం రోడ్డు ద్వారా దొడ్డనపూడి గ్రామానికి చేరుకోవచ్చు. మీ రాక కోసం మా కుటుంబాలు ఆత్మీయంగా ఎదురుచూస్తున్నాయి.",
+        footerBlessing: "శ్రీ వేంకటేశ్వర స్వామి వారి కృపతో ఈ పవిత్ర బంధం వర్ధిల్లాలి",
+        replayIntro: "↻ మండప ప్రవేశాన్ని మళ్ళీ చూడండి"
+      },
+      hi: {
+        enterBtn: "समारोह में प्रवेश करें",
+        musicHint: "आपके स्वागत में मधुर रोमांटिक संगीत बजेगा",
+        skipIntro: "आगे बढ़ें",
+        introCaptions: [
+          "अपने परिवारों के आशीर्वाद के साथ…",
+          "आइए, हाथ थामे हमारे साथ चलें…",
+          "हमारे कल्याण मंडपम में आपका स्वागत है"
+        ],
+        navHome: "होम", navStory: "हमारी कहानी", navEvents: "समारोह", navGallery: "गैलरी", navFamily: "परिवार", navVenue: "स्थान",
+        playMusic: "संगीत चलाएँ", pauseMusic: "संगीत रोकें", popConfetti: "उत्सव मनाएँ",
+        heroEyebrow1: "अपने परिवारों के साथ",
+        heroEyebrow2: "आपको इस शाही विवाह समारोह में सादर आमंत्रित करते हैं",
+        heroDate: "14 फ़रवरी 2027",
+        heroVenueLine: "डोड्डानापुडी गाँव, कल्ला मंडल • भीमवरम, पश्चिम गोदावरी, आंध्र प्रदेश",
+        countdownTitle: "✧ शुभ विवाह की उलटी गिनती ✧",
+        cdDays: "दिन", cdHours: "घंटे", cdMinutes: "मिनट", cdSeconds: "सेकंड",
+        scratchEyebrow: "विशेष निमंत्रण कार्ड",
+        scratchTitle: "विवाह तिथि देखने के लिए स्क्रैच करें",
+        saveTheDate: "तारीख़ सहेजें",
+        scratchDate: "14 फ़रवरी 2027 • भीमवरम, आंध्र प्रदेश",
+        scratchSub: "डोड्डानापुडी गाँव, कल्ला मंडल, पश्चिम गोदावरी",
+        scratchCanvasText: "✦ तिथि देखने के लिए यहाँ स्क्रैच करें ✦",
+        quickReveal: "तुरंत देखें",
+        scrollExplore: "आगे देखने के लिए स्क्रॉल करें",
+        storyEyebrow: "हमारा साथ सफ़र", storyHeading: "हमारी कहानी",
+        story1Tag: "जहाँ से शुरुआत हुई", story1Title: "पहली मुलाक़ात",
+        story1Body: "एक आत्मीय परिचय ने MAHENDRA MANI और DURGA MANISH को मिलाया। एक सहज बातचीत जल्द ही गहरी समझ और साझा मुस्कानों में बदल गई।",
+        story2Tag: "मुस्कान और आशीर्वाद", story2Title: "पहली मुलाक़ात और संग",
+        story2Body: "धूप भरी सुहानी बातचीत अनमोल यादों में बदल गई। जल्द ही RAVURI और KOLLI परिवार प्रेम, सम्मान और दक्षिण भारतीय परंपराओं के साथ एक हो गए।",
+        story3Tag: "14 फ़रवरी 2027", story3Title: "विवाह का वचन",
+        story3Body: "डोड्डानापुडी गाँव, भीमवरम में प्रियजनों के बीच MAHENDRA MANI और DURGA MANISH सात फेरे लेकर जीवन भर के प्रेम और समर्पण की शुरुआत करेंगे।",
+        eventsEyebrow: "शुभ रस्में और उत्सव", eventsHeading: "विवाह समारोह",
+        ev1Title: "सगाई / रिंग सेरेमनी", ev1Date: "गुरु, 11 फ़रवरी 2027 • शाम 6:30", ev1Dress: "पोशाक: एलीगेंट पारंपरिक",
+        ev2Title: "हल्दी और पेल्लिकुथुरु", ev2Date: "शुक्र, 12 फ़रवरी 2027 • सुबह 9:00", ev2Dress: "पोशाक: पीला / सफ़ेद पारंपरिक",
+        ev3Title: "संगीत और मेहंदी", ev3Date: "शनि, 13 फ़रवरी 2027 • शाम 7:00", ev3Dress: "पोशाक: रॉयल इंडो-वेस्टर्न",
+        ev4Title: "शुभ विवाह (मुहूर्तम)", ev4Date: "रवि, 14 फ़रवरी 2027 • सुबह 9:00", ev4Dress: "पोशाक: पारंपरिक रेशमी / कांजीवरम",
+        mainEvent: "मुख्य समारोह", venueShort: "डोड्डानापुडी गाँव, कल्ला मंडल, भीमवरम",
+        getDirections: "दिशा-निर्देश देखें", addCalendar: "+ गूगल कैलेंडर में जोड़ें",
+        galleryEyebrow: "अनमोल यादें", galleryHeading: "यादगार पल",
+        galCouple: "युगल चित्र", galBride: "वधू", galGroom: "वर",
+        familyEyebrow: "प्रेम और आशीर्वाद के स्तंभ", familyHeading: "हमारा परिवार",
+        brideSide: "वधू पक्ष", groomSide: "वर पक्ष",
+        relBride: "वधू", relGroom: "वर", relFather: "पिता", relMother: "माता", relBrother: "भाई",
+        loveBlessings: "प्रेम और आशीर्वाद सहित",
+        venueEyebrow: "स्थान और यात्रा जानकारी", venueHeading: "विवाह स्थल",
+        weddingVenueLabel: "विवाह स्थान", venueName: "डोड्डानापुडी गाँव",
+        venueAddress: "कल्ला मंडल, भीमवरम, पश्चिम गोदावरी ज़िला, आंध्र प्रदेश",
+        gpsAvail: "लाइव GPS नेविगेशन उपलब्ध है", openMapsBtn: "गूगल मैप्स में खोलें",
+        airportLabel: "नज़दीकी हवाई अड्डा",
+        airportBody: "दोनों हवाई अड्डों से भीमवरम और डोड्डानापुडी गाँव तक सुगम सड़क मार्ग उपलब्ध है।",
+        railLabel: "नज़दीकी रेलवे स्टेशन",
+        railBody: "भीमवरम टाउन जंक्शन प्रमुख एक्सप्रेस ट्रेनों से जुड़ा है। स्थानीय टैक्सी और ऑटो आसानी से उपलब्ध हैं।",
+        hospLabel: "स्थानीय मार्ग और आतिथ्य", hospTitle: "हमारे गाँव में आपका स्वागत है",
+        hospBody: "भीमवरम शहर से कल्ला मंडल मार्ग द्वारा डोड्डानापुडी गाँव पहुँचें। हमारा परिवार पारंपरिक आंध्र आतिथ्य के साथ आपका स्वागत करने के लिए उत्सुक है।",
+        footerBlessing: "भगवान वेंकटेश्वर इस पवित्र बंधन को सदैव आशीर्वाद दें",
+        replayIntro: "↻ मंडप प्रवेश फिर से देखें"
+      }
+    };
+
+    let currentLang = 'en';
+    try {
+      const saved = localStorage.getItem('wedding_lang');
+      if (saved && I18N[saved]) currentLang = saved;
+    } catch (e) {}
+
+    function applyLanguage(lang) {
+      if (!I18N[lang]) lang = 'en';
+      currentLang = lang;
+      try { localStorage.setItem('wedding_lang', lang); } catch (e) {}
+      document.documentElement.lang = lang;
+      document.body.classList.remove('lang-en', 'lang-te', 'lang-hi');
+      document.body.classList.add(`lang-${lang}`);
+
+      const dict = I18N[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.innerText = dict[key];
+      });
+
+      // Update Music button label according to current play state
+      const musicText = document.getElementById('music-text');
+      if (musicText) {
+        musicText.innerText = isPlaying ? dict.pauseMusic : dict.playMusic;
+      }
+
+      // Sync gate pills and navbar pills
+      document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+        btn.classList.toggle('selected', btn.getAttribute('data-lang-choice') === lang);
+      });
+      document.querySelectorAll('[data-nav-lang]').forEach((btn) => {
+        const active = btn.getAttribute('data-nav-lang') === lang;
+        btn.classList.toggle('bg-[#d4af37]', active);
+        btn.classList.toggle('text-[#13222e]', active);
+        btn.classList.toggle('text-[#f2dfb3]', !active);
+      });
+
+      // Redraw scratch card foil text if still covered
+      initScratchCard();
+    }
+
+    function selectGateLanguage(lang) {
+      applyLanguage(lang);
+    }
+
+    // 2. Romantic Entrance Animation: Couple Walking Hand-in-Hand to Kalyana Mandapam
+    let introTimers = [];
+    function clearIntroTimers() {
+      introTimers.forEach((t) => clearTimeout(t));
+      introTimers = [];
+    }
+
+    function startMandapamIntro() {
+      clearIntroTimers();
+      const overlay = document.getElementById('mandapam-intro');
+      const scenes = overlay.querySelectorAll('.intro-scene');
+      const captionEl = document.getElementById('intro-caption');
+      const bar = document.getElementById('intro-progress-bar');
+      const captions = I18N[currentLang].introCaptions;
+
+      document.body.classList.add('gate-open');
+      overlay.classList.remove('intro-hidden');
+
+      // Reset scenes & animations cleanly
+      scenes.forEach((sc, i) => {
+        sc.classList.remove('active');
+        const img = sc.querySelector('img');
+        if (img) {
+          img.style.animation = 'none';
+          void img.offsetWidth;
+          img.style.animation = '';
+        }
+        if (i === 0) sc.classList.add('active');
+      });
+
+      captionEl.innerText = captions[0];
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      void bar.offsetWidth;
+      bar.style.transition = 'width 10.6s linear';
+      bar.style.width = '100%';
+
+      introTimers.push(setTimeout(() => {
+        captionEl.style.opacity = '0';
+        setTimeout(() => {
+          scenes[0].classList.remove('active');
+          scenes[1].classList.add('active');
+          captionEl.innerText = captions[1];
+          captionEl.style.opacity = '1';
+        }, 350);
+      }, 3600));
+
+      introTimers.push(setTimeout(() => {
+        captionEl.style.opacity = '0';
+        setTimeout(() => {
+          scenes[1].classList.remove('active');
+          scenes[2].classList.add('active');
+          captionEl.innerText = captions[2];
+          captionEl.style.opacity = '1';
+        }, 350);
+      }, 7400));
+
+      introTimers.push(setTimeout(() => {
+        finishMandapamIntro();
+      }, 10800));
+    }
+
+    function finishMandapamIntro() {
+      clearIntroTimers();
+      const overlay = document.getElementById('mandapam-intro');
+      overlay.classList.add('intro-hidden');
+      document.body.classList.remove('gate-open');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      initScratchCard();
+    }
+
+    function enterCelebration() {
+      // Trigger gentle romantic music on first gesture (allowed by browsers!)
+      startMusicSmoothly();
+      // Hide language gate & play the Mandapam walk entrance
+      const gate = document.getElementById('welcome-gate');
+      gate.classList.add('intro-hidden');
+      startMandapamIntro();
+    }
+
+    function replayMandapamIntro() {
+      if (!isPlaying) startMusicSmoothly();
+      startMandapamIntro();
+    }
+
+    // 3. Subtle Floating Upward Petal / Gold-Dust Particles
     (function initParticles() {
       const colors = [
         'radial-gradient(circle, #f2dfb3 0%, transparent 72%)',
@@ -847,7 +1320,7 @@
       }
     })();
 
-    // 2. Interactive Falling Botanical Leaves (Ambient + Scroll-Triggered)
+    // 4. Interactive Falling Botanical Leaves (Ambient + Scroll-Triggered)
     (function initFallingLeaves() {
       const leavesLayer = document.getElementById('leaves-layer');
       if (!leavesLayer) return;
@@ -856,8 +1329,7 @@
       let lastScrollSpawn = 0;
 
       function spawnLeaf(fromScroll = false) {
-        if (leavesLayer.childElementCount > 40) return;
-
+        if (leavesLayer.childElementCount > 38) return;
         const leaf = document.createElement('div');
         leaf.className = 'falling-leaf';
 
@@ -883,18 +1355,14 @@
         </svg>`;
 
         leavesLayer.appendChild(leaf);
-        setTimeout(() => {
-          leaf.remove();
-        }, duration * 1000 + 200);
+        setTimeout(() => leaf.remove(), duration * 1000 + 200);
       }
 
-      // Gentle ambient leaves on load
       for (let i = 0; i < 6; i++) {
         setTimeout(() => spawnLeaf(false), i * 850);
       }
       setInterval(() => spawnLeaf(false), 1800);
 
-      // Extra falling leaves triggered as the user scrolls
       window.addEventListener('scroll', () => {
         const now = Date.now();
         if (now - lastScrollSpawn > 220) {
@@ -905,7 +1373,7 @@
       }, { passive: true });
     })();
 
-    // 3. Highlight Active Section in Top Nav on Scroll
+    // 5. Highlight Active Section in Top Nav on Scroll
     (function initActiveNav() {
       const sections = document.querySelectorAll('main section[id]');
       const navLinks = document.querySelectorAll('header nav a.nav-link');
@@ -925,7 +1393,7 @@
       sections.forEach((section) => observer.observe(section));
     })();
 
-    // 4. Live Countdown Timer to February 14, 2027 09:00 AM IST (+05:30)
+    // 6. Live Countdown Timer to February 14, 2027 09:00 AM IST (+05:30)
     const weddingDate = new Date("2027-02-14T09:00:00+05:30").getTime();
 
     function updateCountdown() {
@@ -933,51 +1401,47 @@
       const distance = weddingDate - now;
 
       if (distance <= 0) {
-        document.getElementById("days").innerText = "00";
-        document.getElementById("hours").innerText = "00";
-        document.getElementById("minutes").innerText = "00";
-        document.getElementById("seconds").innerText = "00";
+        ["days", "hours", "minutes", "seconds"].forEach((id) => {
+          document.getElementById(id).innerText = "00";
+        });
         return;
       }
 
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      document.getElementById("days").innerText = String(days).padStart(2, '0');
-      document.getElementById("hours").innerText = String(hours).padStart(2, '0');
-      document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
-      document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+      document.getElementById("days").innerText = String(Math.floor(distance / 86400000)).padStart(2, '0');
+      document.getElementById("hours").innerText = String(Math.floor((distance % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById("minutes").innerText = String(Math.floor((distance % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById("seconds").innerText = String(Math.floor((distance % 60000) / 1000)).padStart(2, '0');
     }
 
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // 5. Music Toggle: Local ./assets/music/kalyani-ambient.mp3 first, Web Audio API fallback
+    // 7. Calm, Soulful Romantic Music Player with Smooth Fade-In + Web Audio Fallback
     const bgAudio = document.getElementById('bg-music');
     let usingFallbackSynth = false;
     let audioCtx = null;
     let masterGain = null;
     let melodyTimer = null;
     let isPlaying = false;
-    // Raag Kalyani swaras (C, D, E, F#, G, A, B, C5)
-    const kalyaniNotes = [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 523.25];
+    let fadeTimer = null;
+
+    // Gentle F Lydian / romantic notes fallback
+    const kalyaniNotes = [261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 523.25];
 
     function startFallbackSynth() {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
       masterGain = audioCtx.createGain();
       masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-      masterGain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 1.5);
+      masterGain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 2.0);
       masterGain.connect(audioCtx.destination);
 
-      [130.81, 196.00, 261.63].forEach((freq) => {
+      [174.61, 261.63, 329.63].forEach((freq) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
         osc.frequency.value = freq;
-        gain.gain.value = 0.08;
+        gain.gain.value = 0.06;
         osc.connect(gain);
         gain.connect(masterGain);
         osc.start();
@@ -989,16 +1453,16 @@
         const freq = kalyaniNotes[Math.floor(Math.random() * kalyaniNotes.length)];
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        osc.type = 'triangle';
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.08, now + 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 2.8);
+        gain.gain.linearRampToValueAtTime(0.075, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 3.2);
         osc.connect(gain);
         gain.connect(masterGain);
         osc.start(now);
-        osc.stop(now + 2.9);
-      }, 2300);
+        osc.stop(now + 3.4);
+      }, 2800);
 
       usingFallbackSynth = true;
     }
@@ -1012,38 +1476,57 @@
       usingFallbackSynth = false;
     }
 
-    function toggleMusic() {
+    function fadeAudioTo(targetVol, durationMs = 2400) {
+      if (!bgAudio) return;
+      if (fadeTimer) clearInterval(fadeTimer);
+      const startVol = bgAudio.volume;
+      const steps = 24;
+      const stepTime = durationMs / steps;
+      let step = 0;
+      fadeTimer = setInterval(() => {
+        step++;
+        const nextVol = startVol + (targetVol - startVol) * (step / steps);
+        bgAudio.volume = Math.max(0, Math.min(1, nextVol));
+        if (step >= steps) clearInterval(fadeTimer);
+      }, stepTime);
+    }
+
+    function startMusicSmoothly() {
       const btnText = document.getElementById('music-text');
       const icon = document.getElementById('music-icon');
-
-      if (isPlaying) {
-        if (bgAudio && !bgAudio.paused) bgAudio.pause();
-        if (usingFallbackSynth) stopFallbackSynth();
-        isPlaying = false;
-        btnText.innerText = "PLAY MUSIC";
-        icon.innerText = "♫";
-        return;
-      }
-
       isPlaying = true;
-      btnText.innerText = "PAUSE MUSIC";
+      btnText.innerText = I18N[currentLang].pauseMusic;
       icon.innerText = "❚❚";
 
       if (bgAudio) {
-        bgAudio.play().catch(() => {
-          // If MP3 playback fails or file is replaced/missing, play Web Audio Raag Kalyani synth
-          try {
-            startFallbackSynth();
-          } catch (err) {
-            console.error('Web Audio API error:', err);
-          }
+        bgAudio.volume = 0.02;
+        bgAudio.play().then(() => {
+          fadeAudioTo(0.78, 2500);
+        }).catch(() => {
+          try { startFallbackSynth(); } catch (err) { console.error('Web Audio error:', err); }
         });
       } else {
         startFallbackSynth();
       }
     }
 
-    // 6. Confetti Celebration Burst
+    function toggleMusic() {
+      const btnText = document.getElementById('music-text');
+      const icon = document.getElementById('music-icon');
+
+      if (isPlaying) {
+        if (fadeTimer) clearInterval(fadeTimer);
+        if (bgAudio && !bgAudio.paused) bgAudio.pause();
+        if (usingFallbackSynth) stopFallbackSynth();
+        isPlaying = false;
+        btnText.innerText = I18N[currentLang].playMusic;
+        icon.innerText = "♫";
+        return;
+      }
+      startMusicSmoothly();
+    }
+
+    // 8. Confetti Celebration Burst
     function fireConfetti() {
       if (typeof confetti === 'function') {
         confetti({
@@ -1055,7 +1538,7 @@
       }
     }
 
-    // 7. Interactive Scratch-to-Reveal Canvas
+    // 9. Interactive Scratch-to-Reveal Canvas
     const canvas = document.getElementById('scratch-canvas');
     const ctx = canvas.getContext('2d');
     let isDrawing = false;
@@ -1065,6 +1548,7 @@
     function initScratchCard() {
       if (!canvas || isRevealed || canvas.style.display === 'none') return;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       canvas.width = rect.width;
       canvas.height = rect.height;
 
@@ -1078,9 +1562,9 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = '#182b3a';
-      ctx.font = '600 14px Cinzel, serif';
+      ctx.font = currentLang === 'en' ? '600 14px Cinzel, serif' : '600 14px "Noto Sans Telugu", "Noto Sans Devanagari", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('✦ SCRATCH HERE TO REVEAL ✦', canvas.width / 2, canvas.height / 2 + 5);
+      ctx.fillText(I18N[currentLang].scratchCanvasText, canvas.width / 2, canvas.height / 2 + 5);
     }
 
     function checkRevealProgress() {
@@ -1088,18 +1572,13 @@
       try {
         const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
         let transparent = 0;
-        const step = 16;
         let total = 0;
-        for (let i = 3; i < pixels.length; i += 4 * step) {
+        for (let i = 3; i < pixels.length; i += 64) {
           total++;
           if (pixels[i] === 0) transparent++;
         }
-        if (total > 0 && transparent / total > 0.45) {
-          quickReveal();
-        }
-      } catch (e) {
-        // Ignore security/read errors if any
-      }
+        if (total > 0 && transparent / total > 0.45) quickReveal();
+      } catch (e) {}
     }
 
     function scratch(x, y) {
@@ -1119,28 +1598,12 @@
       return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
-    canvas.addEventListener('mousedown', (e) => {
-      isDrawing = true;
-      const p = getPointerPos(e);
-      scratch(p.x, p.y);
-    });
-    canvas.addEventListener('mousemove', (e) => {
-      if (!isDrawing) return;
-      const p = getPointerPos(e);
-      scratch(p.x, p.y);
-    });
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; const p = getPointerPos(e); scratch(p.x, p.y); });
+    canvas.addEventListener('mousemove', (e) => { if (!isDrawing) return; const p = getPointerPos(e); scratch(p.x, p.y); });
     window.addEventListener('mouseup', () => { isDrawing = false; });
 
-    canvas.addEventListener('touchstart', (e) => {
-      isDrawing = true;
-      const p = getPointerPos(e);
-      scratch(p.x, p.y);
-    }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => {
-      if (!isDrawing) return;
-      const p = getPointerPos(e);
-      scratch(p.x, p.y);
-    }, { passive: true });
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; const p = getPointerPos(e); scratch(p.x, p.y); }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => { if (!isDrawing) return; const p = getPointerPos(e); scratch(p.x, p.y); }, { passive: true });
     window.addEventListener('touchend', () => { isDrawing = false; });
 
     function quickReveal() {
@@ -1151,7 +1614,11 @@
       fireConfetti();
     }
 
-    window.addEventListener('load', initScratchCard);
+    // Apply initial language & draw scratch foil
+    window.addEventListener('load', () => {
+      applyLanguage(currentLang);
+      initScratchCard();
+    });
     window.addEventListener('resize', initScratchCard);
   </script>
 </body>

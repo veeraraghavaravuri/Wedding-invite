@@ -1,5 +1,5 @@
 # Background Music
 
-- `kalyani-ambient.mp3` is a gentle, seamlessly looping 48-second synthesized **Raag Kalyani** ambient track (tanpura drone + soft melodic phrasing) so background audio works immediately out of the box.
-- To replace it with your preferred recording, export an MP3 file named exactly `kalyani-ambient.mp3`, overwrite it here, and push to `main`.
-- If the MP3 ever fails to load or is removed, `index.html` automatically falls back to its built-in Web Audio API Raag Kalyani synthesizer.
+- `kalyani-ambient.mp3` is a calm, gentle, soulful 64-second stereo romantic instrumental loop (warm string/pad chords, delicate harp/veena arpeggios, and singing bansuri flute melody in F major / gentle Raag Kalyani mood).
+- Music fades in smoothly when guests click **Enter the Celebration** on the welcome screen, and can be paused or resumed anytime with the bottom-left music button.
+- To replace it with your own recording, overwrite `kalyani-ambient.mp3` here and push to `main`.
