@@ -457,10 +457,16 @@
       </div>
     </div>
 
-    <!-- Beat 2: Romantic anime close-up of their hands joining -> cuts straight to home screen -->
+    <!-- Beat 2: Romantic anime close-up of their hands joining + golden spark swirl -> home screen -->
     <div id="layer-hands" class="anime-layer z-10">
       <img class="bg-plate" src="./assets/images/intro-anime-hands.jpg" alt="Animated hands of Bride and Groom holding together" />
+      <canvas id="spark-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
     </div>
+
+    <!-- Radiant golden spark rush flash fading into the home screen -->
+    <div id="spark-flash" aria-hidden="true"
+         class="absolute inset-0 z-[25] pointer-events-none opacity-0 transition-opacity duration-500"
+         style="background: radial-gradient(circle at center, #fffdf8 0%, #f2dfb3 38%, rgba(212,175,55,0.65) 70%, rgba(19,34,46,0) 100%);"></div>
 
     <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/90 via-transparent to-[#0b151e]/45 z-20 pointer-events-none"></div>
 
@@ -530,16 +536,20 @@
 
   <main>
     <!-- =================================================================== -->
-    <!-- HERO SECTION (#home — CLEAN, NO FLOWER HALO, CLEAR COUPLE FACES!)   -->
+    <!-- HERO SECTION (#home — RESTORED TWILIGHT POND, STEPS & DIYA LIGHTS)  -->
     <!-- =================================================================== -->
-    <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-20 pb-6 bg-[#13222e] overflow-hidden">
-      <!-- Real untouched couple photo with the earlier softer, darker transparency -->
-      <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH"
-           onerror="this.style.display='none'"
-           class="absolute inset-0 w-full h-full object-cover object-[50%_28%] opacity-50 z-0 pointer-events-none" />
+    <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-20 pb-20 sm:pb-6 bg-[#13222e] overflow-hidden">
+      <!-- Responsive twilight palace pond backdrop: dedicated uncropped vertical poster on mobile, 16:9 widescreen on desktop -->
+      <picture class="pointer-events-none">
+        <source media="(max-width: 767px)" srcset="./assets/images/hero-backdrop-mobile.jpg" />
+        <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH by the twilight temple pond and glowing steps"
+             onerror="this.style.display='none'"
+             class="absolute inset-0 w-full h-full object-cover object-center sm:object-[50%_78%] opacity-75 z-0 pointer-events-none" />
+      </picture>
 
-      <!-- Restored softer dark royal slate-navy vignette overlay -->
-      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/85 via-[#182b3a]/45 to-[#0d1822]/90"></div>
+      <!-- Balanced soft slate-navy vignette so top names & bottom countdown stay crisp while pond, steps & faces shine -->
+      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[44%] z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/85 via-[#13222e]/40 to-transparent"></div>
+      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[36%] z-0 pointer-events-none bg-gradient-to-t from-[#0d1822]/90 via-[#13222e]/40 to-transparent"></div>
 
       <!-- Upper Title Block positioned in calm twilight sky ABOVE their faces -->
       <div class="relative z-10 max-w-4xl w-full mx-auto pt-2 sm:pt-4">
@@ -1312,9 +1322,146 @@
       applyLanguage(lang);
     }
 
-    // 2. Romantic Entrance Animation: True 2-frame stride walk -> Holding Hands -> Home Screen
+    // 2. Romantic Entrance Animation: True 2-frame stride walk -> Holding Hands + Golden Spark -> Home Screen
     let introTimers = [];
     let strideTimer = null;
+    let sparkRAF = null;
+
+    function stopHandsSparkEffect() {
+      if (sparkRAF) {
+        cancelAnimationFrame(sparkRAF);
+        sparkRAF = null;
+      }
+      const c = document.getElementById('spark-canvas');
+      if (c) {
+        const g = c.getContext('2d');
+        g && g.clearRect(0, 0, c.width, c.height);
+      }
+      const flash = document.getElementById('spark-flash');
+      if (flash) flash.style.opacity = '0';
+    }
+
+    function startHandsSparkEffect() {
+      stopHandsSparkEffect();
+      const c = document.getElementById('spark-canvas');
+      const flash = document.getElementById('spark-flash');
+      if (!c) return;
+      const g = c.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      c.width = W * dpr;
+      c.height = H * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = W * 0.5;
+      const cy = H * 0.49;
+      const rx = Math.min(W, H) * 0.22;
+      const ry = Math.min(W, H) * 0.13;
+      const start = performance.now();
+      const totalMs = 3100;
+      const trail = [];
+      const dust = [];
+
+      function tick(now) {
+        const elapsed = now - start;
+        const p = Math.min(1, elapsed / totalMs);
+        g.clearRect(0, 0, W, H);
+
+        let sx = cx;
+        let sy = cy;
+        let headRadius = 9;
+
+        if (p < 0.62) {
+          // Stage A: Spark orbits gracefully around their clasped hands in a warm golden loop
+          const u = p / 0.62;
+          const angle = u * Math.PI * 3.0 - Math.PI * 0.5;
+          sx = cx + Math.cos(angle) * rx * (0.95 + 0.12 * Math.sin(u * Math.PI));
+          sy = cy + Math.sin(angle * 1.0) * ry + Math.sin(angle * 2.0) * (ry * 0.24);
+          headRadius = 9 + 4 * Math.sin(u * Math.PI * 4);
+        } else {
+          // Stage B: Spark spirals outward & rushes straight toward the viewer/screen
+          const u = (p - 0.62) / 0.38;
+          const ease = u * u * (3 - 2 * u);
+          const angle = 2.5 * Math.PI + ease * Math.PI * 1.6;
+          const expand = 1.0 - ease * 0.85;
+          sx = cx + Math.cos(angle) * rx * expand;
+          sy = cy + Math.sin(angle) * ry * expand;
+          headRadius = 11 + Math.pow(ease, 2.2) * (Math.max(W, H) * 0.42);
+          if (flash && u > 0.32) {
+            const fOp = Math.min(0.95, (u - 0.32) / 0.55);
+            flash.style.opacity = fOp.toFixed(3);
+          }
+        }
+
+        // Record glowing ribbon trail
+        trail.push({ x: sx, y: sy, life: 1.0 });
+        if (trail.length > 34) trail.shift();
+
+        // Emit soft golden fairy dust sparks
+        for (let k = 0; k < (p < 0.62 ? 2 : 4); k++) {
+          dust.push({
+            x: sx + (Math.random() - 0.5) * 14,
+            y: sy + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * (p < 0.62 ? 1.4 : 4.2),
+            vy: (Math.random() - 0.5) * (p < 0.62 ? 1.4 : 4.2) - 0.3,
+            r: Math.random() * 2.8 + 1.0,
+            life: 1.0
+          });
+        }
+
+        // Draw ribbon trail
+        if (trail.length > 1) {
+          g.save();
+          g.lineCap = 'round';
+          for (let i = 1; i < trail.length; i++) {
+            const a = trail[i - 1];
+            const b = trail[i];
+            const ratio = i / trail.length;
+            g.strokeStyle = `rgba(242, 223, 179, ${(ratio * 0.78).toFixed(3)})`;
+            g.lineWidth = Math.max(1.2, ratio * 7.5);
+            g.beginPath();
+            g.moveTo(a.x, a.y);
+            g.lineTo(b.x, b.y);
+            g.stroke();
+          }
+          g.restore();
+        }
+
+        // Draw floating golden dust particles
+        for (let i = dust.length - 1; i >= 0; i--) {
+          const d = dust[i];
+          d.x += d.vx;
+          d.y += d.vy;
+          d.life -= 0.028;
+          if (d.life <= 0) { dust.splice(i, 1); continue; }
+          g.beginPath();
+          g.fillStyle = `rgba(255, 245, 200, ${(d.life * 0.9).toFixed(3)})`;
+          g.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+          g.fill();
+        }
+
+        // Draw luminous comet core heading around hands & bursting toward screen
+        const rad = g.createRadialGradient(sx, sy, 0, sx, sy, headRadius * 2.6);
+        rad.addColorStop(0, 'rgba(255, 253, 248, 1)');
+        rad.addColorStop(0.28, 'rgba(242, 223, 179, 0.95)');
+        rad.addColorStop(0.6, 'rgba(212, 175, 55, 0.45)');
+        rad.addColorStop(1, 'rgba(212, 175, 55, 0)');
+        g.fillStyle = rad;
+        g.beginPath();
+        g.arc(sx, sy, headRadius * 2.6, 0, Math.PI * 2);
+        g.fill();
+
+        if (p < 1) {
+          sparkRAF = requestAnimationFrame(tick);
+        } else {
+          sparkRAF = null;
+        }
+      }
+
+      sparkRAF = requestAnimationFrame(tick);
+    }
+
     function clearIntroTimers() {
       introTimers.forEach((t) => clearTimeout(t));
       introTimers = [];
@@ -1322,6 +1469,7 @@
         clearInterval(strideTimer);
         strideTimer = null;
       }
+      stopHandsSparkEffect();
     }
 
     function startMandapamIntro() {
@@ -1372,10 +1520,10 @@
       bar.style.transition = 'none';
       bar.style.width = '0%';
       void bar.offsetWidth;
-      bar.style.transition = 'width 6.7s linear';
+      bar.style.transition = 'width 6.95s linear';
       bar.style.width = '100%';
 
-      // Beat 2: Romantic anime close-up of holding hands
+      // Beat 2: Holding hands close-up + golden spark swirling around hands & rushing toward screen
       introTimers.push(setTimeout(() => {
         captionEl.style.opacity = '0';
         setTimeout(() => {
@@ -1383,11 +1531,12 @@
           layerHands.classList.add('active');
           captionEl.innerText = captions[1];
           captionEl.style.opacity = '1';
-        }, 250);
-      }, 3850));
+          startHandsSparkEffect();
+        }, 220);
+      }, 3750));
 
-      // Redirect straight to the home screen after holding hands
-      introTimers.push(setTimeout(() => finishMandapamIntro(), 6800));
+      // Dissolve through the golden spark burst straight into the twilight-pond home screen
+      introTimers.push(setTimeout(() => finishMandapamIntro(), 7000));
     }
 
     function finishMandapamIntro() {
