@@ -155,44 +155,150 @@
       font-weight: 600;
     }
 
-    .intro-scene {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: opacity 1.3s ease-in-out;
-    }
-
-    .intro-scene.active {
-      opacity: 1;
-    }
-
-    .intro-scene img {
+    /* Always-visible Kalyana Mandapam backdrop */
+    #mandapam-bg-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 42%;
+      object-position: center 45%;
       transform: scale(1.0);
       will-change: transform;
     }
 
-    .intro-scene.active img {
-      animation: mandapamDolly 4.8s ease-out forwards;
+    #mandapam-intro.playing #mandapam-bg-img {
+      animation: mandapamApproach 11s ease-in-out forwards;
     }
 
-    .intro-scene[data-scene="2"].active img {
-      object-position: center 55%;
-      animation: mandapamDollyDeep 5.0s ease-out forwards;
+    @keyframes mandapamApproach {
+      0% { transform: scale(1.0) translateY(0%); filter: brightness(0.72); }
+      45% { transform: scale(1.07) translateY(-1%); filter: brightness(0.8); }
+      100% { transform: scale(1.22) translateY(-2.5%); filter: brightness(0.95); }
     }
 
-    @keyframes mandapamDolly {
-      0% { transform: scale(1.02) translateY(0%); }
-      100% { transform: scale(1.13) translateY(-2.2%); }
+    /* Groom (left corner) & Bride (right corner) walking toward center */
+    .walker-card {
+      position: absolute;
+      bottom: 13%;
+      width: clamp(148px, 24vw, 280px);
+      aspect-ratio: 3 / 4;
+      border-radius: 50% 50% 18px 18px / 32% 32% 18px 18px;
+      overflow: hidden;
+      border: 2px solid rgba(242, 223, 179, 0.85);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.65), 0 0 28px rgba(212, 175, 55, 0.28);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.8s ease;
     }
 
-    @keyframes mandapamDollyDeep {
-      0% { transform: scale(1.0) translateY(1%); }
-      100% { transform: scale(1.12) translateY(-1.5%); }
+    .walker-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    #walker-groom { left: 4%; transform: translate(-120%, 16%) scale(0.88); }
+    #walker-bride { right: 4%; transform: translate(120%, 16%) scale(0.88); }
+
+    #mandapam-intro.phase-walk #walker-groom {
+      opacity: 1;
+      animation: groomWalkIn 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #mandapam-intro.phase-walk #walker-bride {
+      opacity: 1;
+      animation: brideWalkIn 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    #mandapam-intro.phase-hands #walker-groom,
+    #mandapam-intro.phase-hands #walker-bride,
+    #mandapam-intro.phase-mandap #walker-groom,
+    #mandapam-intro.phase-mandap #walker-bride {
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+
+    @keyframes groomWalkIn {
+      0% { transform: translate(-120%, 16%) scale(0.86); }
+      25% { transform: translate(-55%, 8%) scale(0.92); }
+      45% { transform: translate(-12%, 4%) scale(0.96); }
+      65% { transform: translate(22%, 1%) scale(0.99); }
+      85% { transform: translate(52%, 2%) scale(1.0); }
+      100% { transform: translate(62%, 0%) scale(1.0); }
+    }
+
+    @keyframes brideWalkIn {
+      0% { transform: translate(120%, 16%) scale(0.86); }
+      25% { transform: translate(55%, 8%) scale(0.92); }
+      45% { transform: translate(12%, 4%) scale(0.96); }
+      65% { transform: translate(-22%, 1%) scale(0.99); }
+      85% { transform: translate(-52%, 2%) scale(1.0); }
+      100% { transform: translate(-62%, 0%) scale(1.0); }
+    }
+
+    @media (min-width: 768px) {
+      @keyframes groomWalkIn {
+        0% { transform: translate(-115%, 18%) scale(0.88); }
+        35% { transform: translate(10%, 6%) scale(0.95); }
+        65% { transform: translate(55%, 2%) scale(0.99); }
+        100% { transform: translate(calc(46vw - 102% - 4vw), 0%) scale(1.0); }
+      }
+      @keyframes brideWalkIn {
+        0% { transform: translate(115%, 18%) scale(0.88); }
+        35% { transform: translate(-10%, 6%) scale(0.95); }
+        65% { transform: translate(-55%, 2%) scale(0.99); }
+        100% { transform: translate(calc(-46vw + 102% + 4vw), 0%) scale(1.0); }
+      }
+    }
+
+    /* Center focus frame for real holding-hands ring exchange & couple arrival */
+    .center-stage-frame {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%) scale(0.88);
+      width: min(88vw, 560px);
+      aspect-ratio: 3 / 2;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 2px solid rgba(242, 223, 179, 0.85);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 0 42px rgba(212, 175, 55, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease, transform 1.2s ease;
+    }
+
+    .center-stage-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    #mandapam-intro.phase-hands #hands-frame {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.0);
+    }
+
+    #mandapam-intro.phase-hands #hands-frame img {
+      animation: gentleZoomIn 3.4s ease-out forwards;
+    }
+
+    #mandapam-intro.phase-mandap #couple-frame {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.98);
+      animation: glideToMandapam 3.6s ease-in-out forwards;
+    }
+
+    @keyframes gentleZoomIn {
+      0% { transform: scale(1.0); }
+      100% { transform: scale(1.14); }
+    }
+
+    @keyframes glideToMandapam {
+      0% { transform: translate(-50%, -44%) scale(1.04); opacity: 1; }
+      72% { transform: translate(-50%, -56%) scale(0.82); opacity: 0.96; }
+      100% { transform: translate(-50%, -60%) scale(0.72); opacity: 0.85; }
     }
 
     #intro-progress-bar {
@@ -352,40 +458,47 @@
   <!-- ===================================================================== -->
   <div id="mandapam-intro" aria-label="Animated Kalyana Mandapam Entrance"
        class="intro-hidden fixed inset-0 z-[95] bg-[#0b151e] overflow-hidden">
-    <!-- Scene 1: Walking & looking lovingly at each other along diya-lit courtyard -->
-    <div class="intro-scene active" data-scene="0">
-      <img src="./assets/images/mandapam-step-1.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH walking toward the Kalyana Mandapam" />
+    <!-- Always-visible Kalyana Mandapam in the center background from frame 1 -->
+    <img id="mandapam-bg-img" src="./assets/images/intro-mandapam.jpg" alt="Kalyana Mandapam"
+         class="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none" />
+    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/95 via-[#0b151e]/25 to-[#0b151e]/55 z-[1] pointer-events-none"></div>
+
+    <!-- Step 1: Original groom (left corner) & bride (right corner) walking toward each other -->
+    <div id="walker-groom" class="walker-card z-10">
+      <img src="./assets/images/intro-groom.jpg" alt="DURGA MANISH KOLLI" />
     </div>
-    <!-- Scene 2: Holding hands tightly beneath marigold & jasmine arches -->
-    <div class="intro-scene" data-scene="1">
-      <img src="./assets/images/mandapam-step-2.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH holding hands walking into the Kalyana Mandapam" />
-    </div>
-    <!-- Scene 3: Welcoming arrival seamlessly matching the hero courtyard -->
-    <div class="intro-scene" data-scene="2">
-      <img src="./assets/images/hero-backdrop.jpg" alt="Welcome to the Kalyana Mandapam of MAHENDRA MANI &amp; DURGA MANISH" />
+    <div id="walker-bride" class="walker-card z-10">
+      <img src="./assets/images/intro-bride.jpg" alt="MAHENDRA MANI RAVURI" />
     </div>
 
-    <!-- Soft cinematic gradient frame -->
-    <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/95 via-[#0b151e]/25 to-[#0b151e]/55 pointer-events-none"></div>
+    <!-- Step 2: Camera focuses on real hands holding & exchanging the gold ring -->
+    <div id="hands-frame" class="center-stage-frame z-20">
+      <img src="./assets/images/intro-hands.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH holding hands exchanging rings" />
+    </div>
+
+    <!-- Step 3: Joined real couple gliding together toward the Kalyana Mandapam -->
+    <div id="couple-frame" class="center-stage-frame z-20">
+      <img src="./assets/images/intro-couple.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH entering the Kalyana Mandapam together" />
+    </div>
 
     <!-- Skip button -->
     <button type="button" onclick="finishMandapamIntro()"
-            class="absolute top-5 right-5 z-20 rounded-full border border-[#d4af37]/65 bg-[#13222e]/75 hover:bg-[#d4af37] hover:text-[#13222e] text-[#f2dfb3] px-4 py-1.5 text-[10px] font-royal tracking-[0.22em] backdrop-blur-md transition">
+            class="absolute top-5 right-5 z-30 rounded-full border border-[#d4af37]/65 bg-[#13222e]/85 hover:bg-[#d4af37] hover:text-[#13222e] text-[#f2dfb3] px-4 py-1.5 text-[10px] font-royal tracking-[0.22em] backdrop-blur-md transition">
       <span data-i18n="skipIntro">SKIP INTRO</span> &rarr;
     </button>
 
     <!-- Poetic cinematic captions -->
-    <div class="absolute inset-x-0 bottom-10 z-20 px-6 text-center pointer-events-none">
-      <p id="intro-eyebrow" class="font-royal text-[10px] sm:text-xs tracking-[0.3em] text-[#f2dfb3] uppercase mb-2 drop-shadow-md">
+    <div class="absolute inset-x-0 bottom-8 z-30 px-6 text-center pointer-events-none">
+      <p id="intro-eyebrow" class="font-royal text-[10px] sm:text-xs tracking-[0.3em] text-[#f2dfb3] uppercase mb-1.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
         MAHENDRA MANI &amp; DURGA MANISH
       </p>
-      <p id="intro-caption" class="font-royal text-lg sm:text-2xl md:text-3xl text-white tracking-[0.06em] drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] transition-opacity duration-700">
-        With the blessings of our families&hellip;
+      <p id="intro-caption" class="font-royal text-lg sm:text-2xl md:text-3xl text-white tracking-[0.06em] drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)] transition-opacity duration-700">
+        Coming together toward each other&hellip;
       </p>
     </div>
 
     <!-- Thin golden progress bar -->
-    <div class="absolute inset-x-0 bottom-0 h-1 bg-[#f7f4eb]/15 z-20">
+    <div class="absolute inset-x-0 bottom-0 h-1 bg-[#f7f4eb]/15 z-30">
       <div id="intro-progress-bar" class="h-full bg-gradient-to-r from-[#9a7b21] via-[#f2dfb3] to-[#d4af37]"></div>
     </div>
   </div>
@@ -437,14 +550,13 @@
     <!-- HERO SECTION (#home — CLEAN, NO FLOWER HALO, CLEAR COUPLE FACES!)   -->
     <!-- =================================================================== -->
     <section id="home" class="relative min-h-screen flex flex-col items-center justify-between text-center px-4 pt-20 pb-6 bg-[#13222e] overflow-hidden">
-      <!-- Bright, clearly visible couple photo in the palace courtyard -->
-      <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH in the twilight palace courtyard"
+      <!-- Real untouched couple photo with the earlier softer, darker transparency -->
+      <img src="./assets/images/hero-backdrop.jpg" alt="MAHENDRA MANI &amp; DURGA MANISH"
            onerror="this.style.display='none'"
-           class="absolute inset-0 w-full h-full object-cover object-[50%_72%] sm:object-[50%_78%] opacity-90 z-0 pointer-events-none" />
+           class="absolute inset-0 w-full h-full object-cover object-[50%_28%] opacity-50 z-0 pointer-events-none" />
 
-      <!-- Minimal top & bottom gradient ONLY so couple's faces in the center stay bright and clear -->
-      <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[48%] z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/90 via-[#13222e]/50 to-transparent"></div>
-      <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[36%] z-0 pointer-events-none bg-gradient-to-t from-[#0d1822]/95 via-[#13222e]/50 to-transparent"></div>
+      <!-- Restored softer dark royal slate-navy vignette overlay -->
+      <div aria-hidden="true" class="absolute inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#0d1822]/85 via-[#182b3a]/45 to-[#0d1822]/90"></div>
 
       <!-- Upper Title Block positioned in calm twilight sky ABOVE their faces -->
       <div class="relative z-10 max-w-4xl w-full mx-auto pt-2 sm:pt-4">
@@ -998,8 +1110,8 @@
         musicHint: "Gentle romantic music will play as we welcome you",
         skipIntro: "SKIP INTRO",
         introCaptions: [
-          "With the blessings of our families…",
-          "Walk with us, hand in hand…",
+          "Coming together toward each other…",
+          "Hand in hand, forever…",
           "Welcome to our Kalyana Mandapam"
         ],
         navHome: "HOME", navStory: "STORY", navEvents: "EVENTS", navGallery: "GALLERY", navFamily: "FAMILY", navVenue: "VENUE",
@@ -1056,8 +1168,8 @@
         musicHint: "మిమ్మల్ని ఆహ్వానిస్తూ మృదువైన సంగీతం వినిపిస్తుంది",
         skipIntro: "దాటవేయి",
         introCaptions: [
-          "మా కుటుంబ పెద్దల ఆశీస్సులతో…",
-          "చేయి చేయి కలిపి మాతో నడవండి…",
+          "ఒకరి వైపు ఒకరు ప్రేమగా నడుస్తూ…",
+          "చేయి చేయి కలిపి, ఎప్పటికీ తోడుగా…",
           "మా కళ్యాణ మండపానికి హృదయపూర్వక స్వాగతం"
         ],
         navHome: "హోమ్", navStory: "మా కథ", navEvents: "వేడుకలు", navGallery: "చిత్రాలు", navFamily: "కుటుంబం", navVenue: "స్థలం",
@@ -1114,8 +1226,8 @@
         musicHint: "आपके स्वागत में मधुर रोमांटिक संगीत बजेगा",
         skipIntro: "आगे बढ़ें",
         introCaptions: [
-          "अपने परिवारों के आशीर्वाद के साथ…",
-          "आइए, हाथ थामे हमारे साथ चलें…",
+          "एक-दूसरे की ओर प्रेम से बढ़ते हुए…",
+          "हाथ थामे, जीवन भर के लिए…",
           "हमारे कल्याण मंडपम में आपका स्वागत है"
         ],
         navHome: "होम", navStory: "हमारी कहानी", navEvents: "समारोह", navGallery: "गैलरी", navFamily: "परिवार", navVenue: "स्थान",
@@ -1224,62 +1336,57 @@
     function startMandapamIntro() {
       clearIntroTimers();
       const overlay = document.getElementById('mandapam-intro');
-      const scenes = overlay.querySelectorAll('.intro-scene');
       const captionEl = document.getElementById('intro-caption');
       const bar = document.getElementById('intro-progress-bar');
       const captions = I18N[currentLang].introCaptions;
 
       document.body.classList.add('gate-open');
-      overlay.classList.remove('intro-hidden');
+      overlay.classList.remove('intro-hidden', 'playing', 'phase-walk', 'phase-hands', 'phase-mandap');
 
-      // Reset scenes & animations cleanly
-      scenes.forEach((sc, i) => {
-        sc.classList.remove('active');
-        const img = sc.querySelector('img');
-        if (img) {
-          img.style.animation = 'none';
-          void img.offsetWidth;
-          img.style.animation = '';
-        }
-        if (i === 0) sc.classList.add('active');
-      });
+      // Force reflow so every CSS keyframe restarts cleanly on replay
+      void overlay.offsetWidth;
+      overlay.classList.add('playing', 'phase-walk');
 
       captionEl.innerText = captions[0];
+      captionEl.style.opacity = '1';
       bar.style.transition = 'none';
       bar.style.width = '0%';
       void bar.offsetWidth;
-      bar.style.transition = 'width 10.6s linear';
+      bar.style.transition = 'width 10.8s linear';
       bar.style.width = '100%';
 
+      // Phase 2: Camera focuses on real hands holding & exchanging the gold ring
       introTimers.push(setTimeout(() => {
         captionEl.style.opacity = '0';
         setTimeout(() => {
-          scenes[0].classList.remove('active');
-          scenes[1].classList.add('active');
+          overlay.classList.remove('phase-walk');
+          overlay.classList.add('phase-hands');
           captionEl.innerText = captions[1];
           captionEl.style.opacity = '1';
-        }, 350);
-      }, 3600));
+        }, 300);
+      }, 3800));
 
+      // Phase 3: Real couple gliding forward together toward the glowing Kalyana Mandapam
       introTimers.push(setTimeout(() => {
         captionEl.style.opacity = '0';
         setTimeout(() => {
-          scenes[1].classList.remove('active');
-          scenes[2].classList.add('active');
+          overlay.classList.remove('phase-hands');
+          overlay.classList.add('phase-mandap');
           captionEl.innerText = captions[2];
           captionEl.style.opacity = '1';
-        }, 350);
-      }, 7400));
+        }, 300);
+      }, 7000));
 
       introTimers.push(setTimeout(() => {
         finishMandapamIntro();
-      }, 10800));
+      }, 10900));
     }
 
     function finishMandapamIntro() {
       clearIntroTimers();
       const overlay = document.getElementById('mandapam-intro');
       overlay.classList.add('intro-hidden');
+      overlay.classList.remove('playing', 'phase-walk', 'phase-hands', 'phase-mandap');
       document.body.classList.remove('gate-open');
       window.scrollTo({ top: 0, behavior: 'auto' });
       initScratchCard();
