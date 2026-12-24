@@ -155,13 +155,13 @@
       font-weight: 600;
     }
 
-    /* Beat 1–4 full-screen anime entrance layers */
+    /* Beat 1–2 full-screen anime entrance layers */
     .anime-layer {
       position: absolute;
       inset: 0;
       opacity: 0;
       overflow: hidden;
-      transition: opacity 0.95s ease-in-out;
+      transition: opacity 0.85s ease-in-out;
       pointer-events: none;
     }
 
@@ -178,119 +178,112 @@
     }
 
     #layer-stage.active > img.bg-plate {
-      animation: stageSlowPush 4.6s ease-out forwards;
+      animation: stageSlowPush 4.5s ease-out forwards;
     }
 
     #layer-hands.active > img.bg-plate {
-      animation: handsSlowZoom 3.5s ease-out forwards;
-    }
-
-    #layer-meet.active > img.bg-plate {
-      animation: meetSlowPush 3.8s ease-out forwards;
-    }
-
-    #layer-walkin.active > img.bg-plate {
-      object-position: center 54%;
-      animation: walkinDolly 4.4s ease-in-out forwards;
+      animation: handsSlowZoom 3.2s ease-out forwards;
     }
 
     @keyframes stageSlowPush {
       0% { transform: scale(1.0); }
-      100% { transform: scale(1.07); }
+      100% { transform: scale(1.06); }
     }
 
     @keyframes handsSlowZoom {
-      0% { transform: scale(1.02); }
-      100% { transform: scale(1.12); }
-    }
-
-    @keyframes meetSlowPush {
       0% { transform: scale(1.0); }
-      100% { transform: scale(1.08); }
+      100% { transform: scale(1.10); }
     }
 
-    @keyframes walkinDolly {
-      0% { transform: scale(1.0); translate: 0 0; }
-      100% { transform: scale(1.15); translate: 0 -1.5%; }
-    }
-
-    /* Full-body animated transparent characters walking across the open courtyard (no box/frame!) */
-    .anime-walker {
+    /* Full-body animated characters with TRUE 2-frame alternating leg/arm stride */
+    .walker-rig {
       position: absolute;
-      bottom: 10%;
-      height: clamp(270px, 66vh, 620px);
-      width: auto;
+      bottom: 9%;
+      left: 50%;
+      height: clamp(275px, 66vh, 620px);
+      aspect-ratio: 272 / 680;
       pointer-events: none;
-      filter: drop-shadow(0 18px 20px rgba(8, 15, 22, 0.55));
+      filter: drop-shadow(0 18px 20px rgba(8, 15, 22, 0.58));
       will-change: transform, opacity;
       opacity: 0;
     }
 
-    .anime-walker-bride {
-      height: clamp(248px, 60vh, 565px);
+    .walker-rig-bride {
+      height: clamp(252px, 60vh, 565px);
+      aspect-ratio: 356 / 625;
     }
 
-    #anime-groom-walker {
-      left: 50%;
-      transform: translateX(-115vw);
+    .walker-rig img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom center;
+      opacity: 0;
+      pointer-events: none;
     }
 
-    #anime-bride-walker {
-      left: 50%;
-      transform: translateX(115vw);
-    }
-
-    #mandapam-intro.phase-walk #anime-groom-walker {
+    .walker-rig img.frame-on {
       opacity: 1;
-      animation: groomAnimeWalk 4.0s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
     }
 
-    #mandapam-intro.phase-walk #anime-bride-walker {
+    #mandapam-intro.phase-walk #groom-rig {
       opacity: 1;
-      animation: brideAnimeWalk 4.0s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+      animation: groomWalkAcross 3.85s linear forwards;
     }
 
-    @keyframes groomAnimeWalk {
-      0%   { transform: translateX(-62vw) translateY(0px); }
-      16%  { transform: translateX(-49vw) translateY(-7px); }
-      32%  { transform: translateX(-38vw) translateY(0px); }
-      48%  { transform: translateX(-28vw) translateY(-6px); }
-      64%  { transform: translateX(-20vw) translateY(0px); }
-      80%  { transform: translateX(-15vw) translateY(-4px); }
-      100% { transform: translateX(-12.5vw) translateY(0px); }
+    #mandapam-intro.phase-walk #bride-rig {
+      opacity: 1;
+      animation: brideWalkAcross 3.85s linear forwards;
     }
 
-    @keyframes brideAnimeWalk {
-      0%   { transform: translateX(42vw) translateY(0px); }
-      16%  { transform: translateX(29vw) translateY(-7px); }
-      32%  { transform: translateX(18vw) translateY(0px); }
-      48%  { transform: translateX(8vw) translateY(-6px); }
-      64%  { transform: translateX(0vw) translateY(0px); }
-      80%  { transform: translateX(-3vw) translateY(-4px); }
-      100% { transform: translateX(-5.5vw) translateY(0px); }
+    /* Steady forward walking pace with subtle footfall bob & forward lean */
+    @keyframes groomWalkAcross {
+      0%   { transform: translateX(-58vw) translateY(0px) rotate(1.2deg); }
+      12%  { transform: translateX(-50vw) translateY(-8px) rotate(0.2deg); }
+      25%  { transform: translateX(-42vw) translateY(0px) rotate(1.4deg); }
+      37%  { transform: translateX(-35vw) translateY(-8px) rotate(0.2deg); }
+      50%  { transform: translateX(-29vw) translateY(0px) rotate(1.2deg); }
+      62%  { transform: translateX(-23vw) translateY(-7px) rotate(0.2deg); }
+      75%  { transform: translateX(-18.5vw) translateY(0px) rotate(1.0deg); }
+      88%  { transform: translateX(-15vw) translateY(-4px) rotate(0.2deg); }
+      100% { transform: translateX(-13vw) translateY(0px) rotate(0deg); }
+    }
+
+    @keyframes brideWalkAcross {
+      0%   { transform: translateX(38vw) translateY(0px) rotate(-1.2deg); }
+      12%  { transform: translateX(30vw) translateY(-8px) rotate(-0.2deg); }
+      25%  { transform: translateX(22vw) translateY(0px) rotate(-1.4deg); }
+      37%  { transform: translateX(15vw) translateY(-8px) rotate(-0.2deg); }
+      50%  { transform: translateX(9vw) translateY(0px) rotate(-1.2deg); }
+      62%  { transform: translateX(3vw) translateY(-7px) rotate(-0.2deg); }
+      75%  { transform: translateX(-1vw) translateY(0px) rotate(-1.0deg); }
+      88%  { transform: translateX(-4vw) translateY(-4px) rotate(-0.2deg); }
+      100% { transform: translateX(-5.5vw) translateY(0px) rotate(0deg); }
     }
 
     @media (max-width: 767px) {
-      .anime-walker {
+      .walker-rig {
         bottom: 14%;
         height: 44vh;
       }
-      .anime-walker-bride {
+      .walker-rig-bride {
         height: 40vh;
       }
-      @keyframes groomAnimeWalk {
-        0%   { transform: translateX(-82vw) translateY(0px); }
-        25%  { transform: translateX(-62vw) translateY(-5px); }
-        50%  { transform: translateX(-46vw) translateY(0px); }
-        75%  { transform: translateX(-38vw) translateY(-4px); }
-        100% { transform: translateX(-35vw) translateY(0px); }
+      @keyframes groomWalkAcross {
+        0%   { transform: translateX(-82vw) translateY(0px) rotate(1deg); }
+        25%  { transform: translateX(-64vw) translateY(-6px) rotate(0deg); }
+        50%  { transform: translateX(-50vw) translateY(0px) rotate(1deg); }
+        75%  { transform: translateX(-40vw) translateY(-5px) rotate(0deg); }
+        100% { transform: translateX(-34vw) translateY(0px) rotate(0deg); }
       }
-      @keyframes brideAnimeWalk {
-        0%   { transform: translateX(35vw) translateY(0px); }
-        25%  { transform: translateX(18vw) translateY(-5px); }
-        50%  { transform: translateX(2vw) translateY(0px); }
-        75%  { transform: translateX(-7vw) translateY(-4px); }
-        100% { transform: translateX(-10vw) translateY(0px); }
+      @keyframes brideWalkAcross {
+        0%   { transform: translateX(38vw) translateY(0px) rotate(-1deg); }
+        25%  { transform: translateX(20vw) translateY(-6px) rotate(0deg); }
+        50%  { transform: translateX(6vw) translateY(0px) rotate(-1deg); }
+        75%  { transform: translateX(-4vw) translateY(-5px) rotate(0deg); }
+        100% { transform: translateX(-10vw) translateY(0px) rotate(0deg); }
       }
     }
 
@@ -451,26 +444,22 @@
   <!-- ===================================================================== -->
   <div id="mandapam-intro" aria-label="Animated Kalyana Mandapam Entrance"
        class="intro-hidden fixed inset-0 z-[95] bg-[#0b151e] overflow-hidden">
-    <!-- Beat 1: Empty animated Kalyana Mandapam with transparent Groom (left) & Bride (right) walking toward each other -->
+    <!-- Beat 1: Empty animated Kalyana Mandapam + Groom (left) & Bride (right) truly stepping toward each other -->
     <div id="layer-stage" class="anime-layer active z-10">
       <img class="bg-plate" src="./assets/images/intro-mandapam.jpg" alt="Kalyana Mandapam courtyard" />
-      <img id="anime-groom-walker" class="anime-walker" src="./assets/images/anime-groom.webp" alt="Animated Groom walking toward Bride" />
-      <img id="anime-bride-walker" class="anime-walker anime-walker-bride" src="./assets/images/anime-bride.webp" alt="Animated Bride walking toward Groom" />
+      <div id="groom-rig" class="walker-rig" aria-label="Animated Groom walking">
+        <img class="stride-a frame-on" src="./assets/images/anime-groom-a.webp" alt="Animated Groom stride A" />
+        <img class="stride-b" src="./assets/images/anime-groom-b.webp" alt="Animated Groom stride B" />
+      </div>
+      <div id="bride-rig" class="walker-rig walker-rig-bride" aria-label="Animated Bride walking">
+        <img class="stride-a frame-on" src="./assets/images/anime-bride-a.webp" alt="Animated Bride stride A" />
+        <img class="stride-b" src="./assets/images/anime-bride-b.webp" alt="Animated Bride stride B" />
+      </div>
     </div>
 
-    <!-- Beat 2: Romantic anime close-up of their hands joining with glowing Mandapam behind -->
+    <!-- Beat 2: Romantic anime close-up of their hands joining -> cuts straight to home screen -->
     <div id="layer-hands" class="anime-layer z-10">
       <img class="bg-plate" src="./assets/images/intro-anime-hands.jpg" alt="Animated hands of Bride and Groom holding together" />
-    </div>
-
-    <!-- Beat 3: Anime couple standing side-by-side holding hands looking lovingly at each other -->
-    <div id="layer-meet" class="anime-layer z-10">
-      <img class="bg-plate" src="./assets/images/intro-anime-meet.jpg" alt="Animated Bride and Groom holding hands before the Kalyana Mandapam" />
-    </div>
-
-    <!-- Beat 4: Rear tracking shot walking hand-in-hand straight into the Kalyana Mandapam -->
-    <div id="layer-walkin" class="anime-layer z-10">
-      <img class="bg-plate" src="./assets/images/intro-anime-walk.jpg" alt="Animated Bride and Groom walking hand-in-hand into the Kalyana Mandapam" />
     </div>
 
     <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-[#0b151e]/90 via-transparent to-[#0b151e]/45 z-20 pointer-events-none"></div>
@@ -1323,65 +1312,82 @@
       applyLanguage(lang);
     }
 
-    // 2. Romantic Entrance Animation: Couple Walking Hand-in-Hand to Kalyana Mandapam
+    // 2. Romantic Entrance Animation: True 2-frame stride walk -> Holding Hands -> Home Screen
     let introTimers = [];
+    let strideTimer = null;
     function clearIntroTimers() {
       introTimers.forEach((t) => clearTimeout(t));
       introTimers = [];
+      if (strideTimer) {
+        clearInterval(strideTimer);
+        strideTimer = null;
+      }
     }
 
     function startMandapamIntro() {
       clearIntroTimers();
       const overlay = document.getElementById('mandapam-intro');
-      const layers = [
-        document.getElementById('layer-stage'),
-        document.getElementById('layer-hands'),
-        document.getElementById('layer-meet'),
-        document.getElementById('layer-walkin'),
-      ];
+      const layerStage = document.getElementById('layer-stage');
+      const layerHands = document.getElementById('layer-hands');
       const captionEl = document.getElementById('intro-caption');
       const bar = document.getElementById('intro-progress-bar');
       const captions = I18N[currentLang].introCaptions;
+      const strideAs = overlay.querySelectorAll('img.stride-a');
+      const strideBs = overlay.querySelectorAll('img.stride-b');
 
       document.body.classList.add('gate-open');
       overlay.classList.remove('intro-hidden', 'phase-walk');
-      layers.forEach((l) => l && l.classList.remove('active'));
+      layerStage.classList.remove('active');
+      layerHands.classList.remove('active');
 
-      // Reset CSS animations on plates & walkers cleanly for replays
-      overlay.querySelectorAll('img').forEach((img) => {
-        img.style.animation = 'none';
-        void img.offsetWidth;
-        img.style.animation = '';
+      // Reset CSS animations cleanly for replays
+      overlay.querySelectorAll('img.bg-plate, .walker-rig').forEach((el) => {
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
       });
 
-      layers[0].classList.add('active');
+      // Reset stride frames to A
+      let showB = false;
+      strideAs.forEach((el) => el.classList.add('frame-on'));
+      strideBs.forEach((el) => el.classList.remove('frame-on'));
+
+      layerStage.classList.add('active');
       overlay.classList.add('phase-walk');
       captionEl.innerText = captions[0];
       captionEl.style.opacity = '1';
 
+      // Alternate Frame A <-> Frame B every 310ms for genuine left-right leg stepping
+      strideTimer = setInterval(() => {
+        showB = !showB;
+        strideAs.forEach((el) => el.classList.toggle('frame-on', !showB));
+        strideBs.forEach((el) => el.classList.toggle('frame-on', showB));
+      }, 310);
+
+      // Stop stepping right as they meet at 3.55s
+      introTimers.push(setTimeout(() => {
+        if (strideTimer) { clearInterval(strideTimer); strideTimer = null; }
+      }, 3550));
+
       bar.style.transition = 'none';
       bar.style.width = '0%';
       void bar.offsetWidth;
-      bar.style.transition = 'width 13.4s linear';
+      bar.style.transition = 'width 6.7s linear';
       bar.style.width = '100%';
 
-      function switchLayer(idx, capIdx) {
+      // Beat 2: Romantic anime close-up of holding hands
+      introTimers.push(setTimeout(() => {
         captionEl.style.opacity = '0';
         setTimeout(() => {
-          layers.forEach((l, i) => l && l.classList.toggle('active', i === idx));
-          captionEl.innerText = captions[capIdx];
+          layerStage.classList.remove('active');
+          layerHands.classList.add('active');
+          captionEl.innerText = captions[1];
           captionEl.style.opacity = '1';
-        }, 280);
-      }
+        }, 250);
+      }, 3850));
 
-      // Beat 2: Anime close-up of hands joining
-      introTimers.push(setTimeout(() => switchLayer(1, 1), 3900));
-      // Beat 3: Side-by-side anime couple holding hands looking at each other
-      introTimers.push(setTimeout(() => switchLayer(2, 2), 6800));
-      // Beat 4: Walking hand-in-hand straight into the Kalyana Mandapam
-      introTimers.push(setTimeout(() => switchLayer(3, 3), 9900));
-      // Finish & dissolve into hero home screen
-      introTimers.push(setTimeout(() => finishMandapamIntro(), 13600));
+      // Redirect straight to the home screen after holding hands
+      introTimers.push(setTimeout(() => finishMandapamIntro(), 6800));
     }
 
     function finishMandapamIntro() {
